@@ -628,3 +628,15 @@ if ($('bag') && $('cart')) {
   renderCount();
   addEventListener('storage', event => { if (event.key === key) renderCount(); });
 }
+
+if (!document.body.classList.contains('admin')) {
+  document.addEventListener('click', event => {
+    const button = event.target.closest('.button');
+    if (!button || button.matches(':disabled') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    button.animate([
+      { transform: 'scale(.96, .91)' },
+      { transform: 'scale(1.025, 1.055)', offset: .62 },
+      { transform: 'scale(1)' }
+    ], { duration: 300, easing: 'ease-out' });
+  });
+}

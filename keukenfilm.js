@@ -1,5 +1,5 @@
 import { createKitchen } from './kitchen-scene.js?v=tafel';
-import { createCakeModel } from './cake-model.js?v=tafel';
+import { createCakeModel } from './cake-model.js?v=animatie';
 import { createSteam } from './cake-steam.js';
 
 const shots = [

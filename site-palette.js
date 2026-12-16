@@ -53,17 +53,30 @@
     if (preferences.automatic) timer = setTimeout(() => apply(), Math.max(0, visit.until - Date.now()));
   }
 
-  const footer = document.querySelector('footer') || document.body.appendChild(document.createElement('footer'));
-  const details = document.createElement('details');
-  details.className = 'palette-control';
-  details.innerHTML = `<summary>Kleurenpalet</summary>
+  const navigation = document.querySelector('header nav');
+  if (!navigation) return;
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'palette-control';
+  trigger.textContent = 'Kleurthema';
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.setAttribute('aria-controls', 'palette-dialog');
+  navigation.appendChild(trigger);
+  const dialog = document.createElement('dialog');
+  dialog.id = 'palette-dialog';
+  dialog.setAttribute('aria-labelledby', 'palette-title');
+  dialog.innerHTML = `<form method="dialog" class="dialog-head">
+      <h3 id="palette-title">Kleurthema</h3>
+      <button type="submit" class="close" aria-label="Sluiten">×</button>
+    </form>
     <div class="palette-control-panel">
-      <label>Palet <select aria-label="Kleurenpalet">${names.map(name => `<option value="${name}">${colorChoices[name]}</option>`).join('')}</select></label>
+      <label>Kleurenpalet <select>${names.map(name => `<option value="${name}">${colorChoices[name]}</option>`).join('')}</select></label>
       <label class="check"><input type="checkbox"> Wissel bij een nieuw bezoek en elk halfuur</label>
     </div>`;
-  footer.appendChild(details);
-  const menu = details.querySelector('select');
-  const automatic = details.querySelector('input');
+  document.body.appendChild(dialog);
+  trigger.onclick = () => dialog.showModal();
+  const menu = dialog.querySelector('select');
+  const automatic = dialog.querySelector('input');
   menu.onchange = () => {
     preferences = { automatic: false, palette: menu.value };
     visit = null;
