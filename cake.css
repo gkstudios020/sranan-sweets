@@ -204,3 +204,6 @@
 }
 .choice-icon[data-value=bojo]::before { border-radius: .14rem; height: .47rem; background: linear-gradient(#a3683e 0 34%,#f0c283 36% 100%); }
 .cake-stage[data-style=bojo] .cake-silhouette { height: 19%; border-radius: 12% / 25%; background: linear-gradient(#ad6a3d 0 32%,#edbb75 34%,#de9d57); }
+.kitchen-lighting { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7rem, 1fr); align-items: center; gap: .55rem; margin-top: .32rem; }
+.kitchen-lighting[hidden],.cake-layout.simple .kitchen-lighting { display: none; }
+.kitchen-lighting select { min-height: 36px; }

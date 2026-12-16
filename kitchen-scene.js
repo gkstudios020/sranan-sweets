@@ -1,6 +1,11 @@
 export function createKitchen(THREE) {
   const room = new THREE.Group();
   room.name = 'Keuken · vervangbare omgeving';
+  const shell = new THREE.Group();
+  const table = new THREE.Group();
+  const leftProps = new THREE.Group();
+  const rightProps = new THREE.Group();
+  room.add(shell, table, leftProps, rightProps);
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
   const materials = {
     plaster: surface('#e9cdb6'),
@@ -37,7 +42,7 @@ export function createKitchen(THREE) {
     const group = new THREE.Group();
     group.position.set(x, 0, z);
     group.rotation.y = angle;
-    room.add(group);
+    shell.add(group);
     box(group, 19.8, 8.25, .18, 0, 1.53, 0, materials.plaster);
     box(group, 19.8, .15, .16, 0, -2.57, .10, materials.walnut);
     return group;
@@ -46,10 +51,10 @@ export function createKitchen(THREE) {
   const left = wall(-9.4, 0, Math.PI / 2);
   const right = wall(9.4, 0, -Math.PI / 2);
   const front = wall(0, 9.4, Math.PI);
-  box(room, 19, .2, 19, 0, -2.74, 0, materials.walnut);
+  box(shell, 19, .2, 19, 0, -2.74, 0, materials.walnut);
   const planks = ['#b68869', '#c29775', '#ac7d5c', '#ba8b64'].map(color => surface(color));
   for (let plank = 0; plank < 23; plank++) {
-    box(room, .81, .035, 18.8, -9.1 + plank * .83, -2.624, 0, planks[plank % planks.length]);
+    box(shell, .81, .035, 18.8, -9.1 + plank * .83, -2.624, 0, planks[plank % planks.length]);
   }
 
   function windowAt(parent, x, width) {
@@ -209,37 +214,38 @@ export function createKitchen(THREE) {
   const lampPaint = surface('#b96a46',.54);
   const bulbPaint = new THREE.MeshStandardMaterial({ color:'#f8c783', emissive:'#ed762a', emissiveIntensity:.75 });
   for (const x of [-2.5,2.1]) {
-    box(room,.03,1.10,.03,x,4.35,-3.15,materials.walnut);
-    pot(room,[[.54,0],[.52,.10],[.32,.37],[.08,.48],[0,.48]],x,3.55,-3.15,lampPaint);
+    box(shell,.03,1.10,.03,x,4.35,-3.15,materials.walnut);
+    pot(shell,[[.54,0],[.52,.10],[.32,.37],[.08,.48],[0,.48]],x,3.55,-3.15,lampPaint);
     const diffuser = new THREE.Mesh(new THREE.SphereGeometry(.17,16,10),bulbPaint);
     diffuser.position.set(x,3.53,-3.15);
-    room.add(diffuser);
+    shell.add(diffuser);
     const lamp = new THREE.PointLight('#ffc185',13,9,2);
     lamp.position.set(x,3.41,-3.15);
-    room.add(lamp);
+    shell.add(lamp);
   }
 
-  const tableTop = box(room, 6.35, .205, 5.0, 0, -.289, 0, materials.wood);
+  const tableTop = box(table, 6.35, .205, 5.0, 0, -.289, 0, materials.wood);
   tableTop.name = 'Werkblad';
-  box(room, 5.72, .20, 4.35, 0, -.48, 0, materials.walnut);
+  const apron = box(table, 5.72, .20, 4.35, 0, -.48, 0, materials.walnut);
+  const legs = [];
   for (const x of [-2.57, 2.57]) {
-    for (const z of [-1.9, 1.9]) box(room, .28, 2.16, .28, x, -1.55, z, materials.wood);
+    for (const z of [-1.9, 1.9]) legs.push(box(table, .28, 2.16, .28, x, -1.55, z, materials.wood));
   }
-  box(room, 1.05, .018, 1.32, 2.58, -.17, 1.65, materials.linen).rotation.y = -.13;
+  box(rightProps, 1.05, .018, 1.32, 2.58, -.17, 1.65, materials.linen).rotation.y = -.13;
   const textile = [materials.cream, fern, materials.cream, materials.clay, materials.cream, fern];
   for (let i = 0; i < textile.length; i++) {
-    box(room, .87, .003, i % 2 ? .052 : .017, 2.59, -.158, 1.21 + i * .15, textile[i]).rotation.y = -.13;
+    box(rightProps, .87, .003, i % 2 ? .052 : .017, 2.59, -.158, 1.21 + i * .15, textile[i]).rotation.y = -.13;
   }
-  bowl(room, 2.60, -.158, 1.68, .71);
-  bowl(room, -2.57, -.184, -1.32, .78, materials.clay);
-  canister(room, -2.64, -.184, .53, .78, materials.flour);
-  const board = box(room, 1.04, .049, .46, -2.55, -.16, 1.53, materials.walnut);
+  bowl(rightProps, 2.60, -.158, 1.68, .71);
+  bowl(leftProps, -2.57, -.184, -1.32, .78, materials.clay);
+  canister(leftProps, -2.64, -.184, .53, .78, materials.flour);
+  const board = box(leftProps, 1.04, .049, .46, -2.55, -.16, 1.53, materials.walnut);
   board.rotation.y = -.26;
   for (const offset of [0, .21, .42]) {
-    const spoon = box(room, .62, .035, .043, -2.67 + offset * .57, -.12, 1.46 + offset, materials.brass);
+    const spoon = box(leftProps, .62, .035, .043, -2.67 + offset * .57, -.12, 1.46 + offset, materials.brass);
     spoon.rotation.y = -.36;
   }
-  const packet = box(room, .41, .61, .10, 2.13, .12, -.77, materials.cream);
+  const packet = box(rightProps, .41, .61, .10, 2.13, .12, -.77, materials.cream);
   packet.rotation.y = -.31;
   const print = document.createElement('canvas');
   print.width = 128;
@@ -258,9 +264,27 @@ export function createKitchen(THREE) {
   const label = new THREE.Mesh(new THREE.PlaneGeometry(.386, .586), new THREE.MeshBasicMaterial({ map: labelTexture, toneMapped: false }));
   label.rotation.y = packet.rotation.y;
   label.position.copy(packet.position).add(new THREE.Vector3(-.016, 0, .049));
-  room.add(label);
-  canister(room, 1.81, -.184, -1.51, 1.12, materials.cream);
-  canister(room, 2.55, -.184, -1.64, .77, materials.clay);
+  rightProps.add(label);
+  canister(rightProps, 1.81, -.184, -1.51, 1.12, materials.cream);
+  canister(rightProps, 2.55, -.184, -1.64, .77, materials.clay);
+
+  room.userData.shell = shell;
+  room.userData.reshape = (width, depth, cameraDistance) => {
+    tableTop.scale.x = width;
+    tableTop.scale.z = depth;
+    apron.scale.x = width - .63;
+    apron.scale.z = depth - .65;
+    for (const leg of legs) {
+      leg.position.x = Math.sign(leg.position.x) * (width / 2 - .605);
+      leg.position.z = Math.sign(leg.position.z) * (depth / 2 - .60);
+    }
+    const slide = (width - 6.35) / 2;
+    leftProps.position.x = -slide;
+    rightProps.position.x = slide;
+    const spread = Math.max(1, (cameraDistance + 1.0) / 8.9);
+    shell.scale.set(spread, 1 + (spread - 1) * .46, spread);
+    shell.position.y = 2.64 * (shell.scale.y - 1);
+  };
 
   return room;
 }

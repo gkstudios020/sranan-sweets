@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Stel je cake samen · Sranan Sweets</title>
-  <link rel="stylesheet" href="style.css?v=bojo">
-  <link rel="stylesheet" href="cake.css?v=bojo">
-  <script src="cake-options.js?v=bojo" defer></script>
-  <script src="bakery.js?v=bojo" defer></script>
+  <link rel="stylesheet" href="style.css?v=tafel">
+  <link rel="stylesheet" href="cake.css?v=tafel">
+  <script src="cake-options.js?v=tafel" defer></script>
+  <script src="bakery.js?v=tafel" defer></script>
   <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-  <script type="module" src="cake-builder.js?v=bojo"></script>
+  <script type="module" src="cake-builder.js?v=tafel"></script>
+  <link rel="stylesheet" href="site-palette.css"><script src="site-palette.js" defer></script>
 </head>
 <body class="cake-page">
 <a class="skip" href="#main">Naar inhoud</a>
@@ -24,7 +25,7 @@
   <div class="cake-layout" id="cake-layout">
     <section class="cake-visual" aria-labelledby="visual-title">
       <div class="cake-stage" id="cake-stage">
-        <div class="cake-stage-heading"><p class="eyebrow" id="visual-title">In de bakkerijkeuken</p><p id="visual-name">Jouw cake</p><p id="visual-size">Medium</p></div>
+        <div class="cake-stage-heading"><p class="eyebrow" id="visual-title">In de bakkerijkeuken</p><p id="visual-name">Jouw cake</p><p id="visual-size">Medium · <span id="visual-count">1 cake</span></p></div>
         <div id="cake-canvas" class="cake-canvas" role="group" aria-label="3D-keuken met cake" aria-describedby="preview-caption"></div>
         <div class="cake-placeholder" aria-hidden="true"><div class="cake-silhouette"></div></div>
         <div class="stage-controls">
@@ -37,6 +38,12 @@
       <button type="button" class="cake-switch" id="show-3d" hidden>Bekijk in 3D</button>
       <label id="steam-setting" class="steam-setting" for="steam-amount" hidden>
         <span>Stoom</span><input id="steam-amount" type="range" min="0" max="100" step="5" value="65"><output id="steam-value" for="steam-amount">65%</output>
+      </label>
+      <label id="kitchen-lighting" class="kitchen-lighting" for="kitchen-mood" hidden>
+        <span>Sfeer in de keuken</span>
+        <select id="kitchen-mood">
+          <option value="day">Daglicht</option><option value="evening">Avondlicht</option><option value="disco">Disco</option><option value="baby">Babyshower</option><option value="birthday">Verjaardag</option>
+        </select>
       </label>
       <p class="preview-caption" id="preview-caption">Sleep om rond de cake te kijken. Met een toetsenbord gebruik je de pijltjestoetsen.</p>
       <p class="preview-caption scene-status" id="scene-status" role="status"></p>

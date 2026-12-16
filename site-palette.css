@@ -1,0 +1,69 @@
+:root {
+  --theme-ink:#4a2d28;
+  --theme-accent:#824b42;
+  --theme-button:#78463e;
+  --theme-hover:#59332d;
+  --theme-paper:#fff8ee;
+  --theme-warm:#f8e6d5;
+  --theme-soft:#f2ded5;
+  --theme-panel:#f5e1ce;
+  --theme-line:#dfcbc0;
+}
+:root[data-palette=rainforest] {
+  --theme-ink:#2b4338;
+  --theme-accent:#3f684e;
+  --theme-button:#315a46;
+  --theme-hover:#234335;
+  --theme-paper:#f6f7ec;
+  --theme-warm:#dfead7;
+  --theme-soft:#dce7d6;
+  --theme-panel:#e8eddc;
+  --theme-line:#c7d4be;
+}
+:root[data-palette=sorrel] {
+  --theme-ink:#502e3f;
+  --theme-accent:#8c475e;
+  --theme-button:#863e58;
+  --theme-hover:#662f44;
+  --theme-paper:#fff5f4;
+  --theme-warm:#f4dce4;
+  --theme-soft:#f1d6dc;
+  --theme-panel:#fae4e6;
+  --theme-line:#e1c4cf;
+}
+:root[data-palette=indigo] {
+  --theme-ink:#303753;
+  --theme-accent:#4b5988;
+  --theme-button:#475682;
+  --theme-hover:#323d61;
+  --theme-paper:#f8f6f8;
+  --theme-warm:#e4e6f4;
+  --theme-soft:#e3def0;
+  --theme-panel:#e8e8f4;
+  --theme-line:#cfcee0;
+}
+:root {
+  --light:var(--theme-paper);
+  --green:var(--theme-ink);
+  --brick:var(--theme-accent);
+  --line:var(--theme-line);
+}
+body,.hero,.story,.newsletter,.notice,.button,.panel,.shop-crumb,.choice-icon,.stage-controls,dialog,input,select,textarea {
+  transition: background-color 1.15s ease, color 1.15s ease, border-color 1.15s ease;
+}
+body { background-color: var(--theme-paper); color: var(--theme-ink); }
+.hero { background-color: var(--theme-warm); }
+.story { background-color: var(--theme-soft); }
+.newsletter,.choice-icon,.stage-controls { background-color: var(--theme-panel); }
+.notice,.button,.hero .button,.newsletter .button { background-color: var(--theme-button); }
+.button:hover,.hero .button:hover,.newsletter .button:hover { background-color: var(--theme-hover); }
+.hero .button-outline { border-color: var(--theme-button); color: var(--theme-button); background-color: var(--theme-paper); }
+.hero .button-outline:hover { background-color: var(--theme-button); color: #fffaf3; }
+.panel,dialog,input,select,textarea { background-color: color-mix(in srgb,var(--theme-paper) 83%,white); }
+.palette-control { border: 0; padding: 0; }
+.palette-control summary { width: fit-content; }
+.palette-control-panel { display: grid; gap: .35rem; padding-top: .6rem; }
+.palette-control-panel label { font-size: .79rem; }
+@media (prefers-reduced-motion: reduce) {
+  body,.hero,.story,.newsletter,.notice,.button,.panel,.shop-crumb,.choice-icon,.stage-controls,dialog,input,select,textarea { transition: none; }
+}

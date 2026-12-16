@@ -44,7 +44,68 @@ export function createCakeModel(THREE, platform) {
   let transition = { from: cake.morphTargetInfluences.slice(), elapsed: 720 };
   let cakeVisible = false;
 
+  function createBatch(parent, capacity) {
+    const body = new THREE.InstancedMesh(cake.geometry, cake.material, capacity);
+    const glaze = new THREE.InstancedMesh(icing.geometry, icing.material, capacity);
+    const garnishes = decoration.meshes.map(source =>
+      new THREE.InstancedMesh(source.geometry, source.material, capacity * source.count));
+    for (const mesh of [body, glaze, ...garnishes]) {
+      mesh.frustumCulled = false;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      parent.add(mesh);
+    }
+    body.setMorphAt(0, cake);
+    glaze.setMorphAt(0, icing);
+    const piece = new THREE.Matrix4();
+    const matrix = new THREE.Matrix4();
+    return {
+      update(transforms) {
+        body.material = cake.material;
+        body.count = transforms.length;
+        glaze.visible = icing.visible;
+        glaze.count = transforms.length;
+        transforms.forEach((transform, index) => {
+          body.setMatrixAt(index, transform);
+          body.setMorphAt(index, cake);
+          if (icing.visible) {
+            glaze.setMatrixAt(index, transform);
+            glaze.setMorphAt(index, icing);
+          }
+        });
+        body.instanceMatrix.needsUpdate = true;
+        body.morphTexture.needsUpdate = true;
+        if (icing.visible) {
+          glaze.instanceMatrix.needsUpdate = true;
+          glaze.morphTexture.needsUpdate = true;
+        }
+        decoration.meshes.forEach((source, type) => {
+          const garnish = garnishes[type];
+          garnish.visible = source.visible;
+          if (!source.visible) return;
+          garnish.count = transforms.length * source.count;
+          for (let index = 0; index < source.count; index++) {
+            source.getMatrixAt(index, piece);
+            transforms.forEach((transform, cakeIndex) => {
+              matrix.multiplyMatrices(transform, piece);
+              garnish.setMatrixAt(cakeIndex * source.count + index, matrix);
+            });
+          }
+          if (!garnish.instanceColor) {
+            const color = new THREE.Color();
+            for (let index = 0; index < capacity * source.count; index++) {
+              source.getColorAt(index % source.count, color);
+              garnish.setColorAt(index, color);
+            }
+            garnish.instanceColor.needsUpdate = true;
+          }
+          garnish.instanceMatrix.needsUpdate = true;
+        });
+      }
+    };
+  }
+
   return {
+    createBatch,
     setRecipe(values) {
       selected = values;
       const shape = { brown: 1, rainbow: 2, bojo: 3 }[values.style] ?? 0;
@@ -220,6 +281,7 @@ function makeDecorations(THREE, parent) {
   }
   const transform = new THREE.Object3D();
   return {
+    meshes: Object.values(group).map(item => item.mesh),
     update(recipe, influences) {
       const ready = Boolean(recipe.base && recipe.style);
       const weights = [1 - influences.reduce((sum, value) => sum + value, 0), ...influences];

@@ -1,6 +1,8 @@
-import { createKitchen } from './kitchen-scene.js?v=bojo';
-import { createCakeModel } from './cake-model.js?v=bojo';
+import { createKitchen } from './kitchen-scene.js?v=tafel';
+import { createCakeModel } from './cake-model.js?v=tafel';
 import { createSteam } from './cake-steam.js';
+import { createCakeLayout } from './cake-layout.js';
+import { createAtmosphere } from './kitchen-atmosphere.js';
 
 export function createKitchenViewer(THREE, mount, settings) {
   const context = document.createElement('canvas').getContext('webgl2', { alpha: true, antialias: true });
@@ -14,37 +16,27 @@ export function createKitchenViewer(THREE, mount, settings) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 45);
   const target = new THREE.Vector3(0, .48, 0);
-  scene.add(createKitchen(THREE));
-
-  scene.add(new THREE.HemisphereLight('#fff0da', '#875849', 1.52));
-  const key = new THREE.DirectionalLight('#ffe3b9', 2.05);
-  key.position.set(-4, 6, 3);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight('#ffd6bc', .87);
-  rim.position.set(3, 3, -4);
-  scene.add(rim);
-
+  const kitchen = createKitchen(THREE);
+  scene.add(kitchen);
+  const atmosphere = createAtmosphere(THREE, renderer, scene, kitchen.userData.shell);
   const platform = new THREE.Group();
   scene.add(platform);
-  const plate = new THREE.Mesh(
+  const layout = createCakeLayout();
+  const limit = layout.items.length;
+  const plate = new THREE.InstancedMesh(
     new THREE.LatheGeometry([
       new THREE.Vector2(0, -.17), new THREE.Vector2(1.48, -.17),
       new THREE.Vector2(1.72, -.145), new THREE.Vector2(1.87, -.08),
       new THREE.Vector2(1.88, -.025), new THREE.Vector2(1.83, .005),
       new THREE.Vector2(1.68, -.018), new THREE.Vector2(1.47, -.032),
       new THREE.Vector2(0, -.032)
-    ], 96),
-    new THREE.MeshStandardMaterial({ color: '#fff2dd', roughness: .36, side: THREE.DoubleSide })
+    ], 60),
+    new THREE.MeshStandardMaterial({ color: '#fff2dd', roughness: .36, side: THREE.DoubleSide }),
+    limit
   );
+  plate.frustumCulled = false;
+  plate.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   platform.add(plate);
-
-  const plateRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.80, .015, 8, 84),
-    new THREE.MeshStandardMaterial({ color: '#bc765d', roughness: .63 })
-  );
-  plateRing.rotation.x = -Math.PI / 2;
-  plateRing.position.y = -.017;
-  platform.add(plateRing);
 
   const shadowCanvas = document.createElement('canvas');
   shadowCanvas.width = shadowCanvas.height = 128;
@@ -56,19 +48,30 @@ export function createKitchenViewer(THREE, mount, settings) {
   shadowContext.fillStyle = radial;
   shadowContext.fillRect(0, 0, 128, 128);
   const shadowMap = new THREE.CanvasTexture(shadowCanvas);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 5.1), new THREE.MeshBasicMaterial({
+  const shadow = new THREE.InstancedMesh(new THREE.PlaneGeometry(5.1, 5.1), new THREE.MeshBasicMaterial({
     map: shadowMap, transparent: true, depthWrite: false
-  }));
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.set(.28, -.182, .04);
+  }), limit);
+  shadow.frustumCulled = false;
+  shadow.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(shadow);
 
-  const cake = createCakeModel(THREE, platform);
-  const steam = createSteam(THREE, platform);
+  const master = new THREE.Group();
+  const cake = createCakeModel(THREE, master);
+  const cakes = cake.createBatch(platform, limit);
+  const transforms = layout.items.map(() => new THREE.Matrix4());
+  const transform = new THREE.Object3D();
+  const steamAnchor = new THREE.Group();
+  platform.add(steamAnchor);
+  const steam = createSteam(THREE, steamAnchor);
   const defaultAzimuth = .48;
   const defaultElevation = .33;
   let radius = 7.7;
   let cakeScale = 1;
+  let centerX = 0;
+  let centerZ = 0;
+  let spanX = 0;
+  let spanZ = 0;
+  let overview = 0;
   let frameSize = { scale: 1, distance: 7.7 };
   const revolution = Math.PI * 2;
   const filmDuration = 12000;
@@ -85,6 +88,8 @@ export function createKitchenViewer(THREE, mount, settings) {
   let depthEnabled = false;
   let pointer;
   let steamLevel = .65;
+  let requestedQuantity = 1;
+  let sceneDirty = true;
 
   function requestRender() {
     if (!frame && visible && inView && width && height && !document.hidden) {
@@ -94,6 +99,7 @@ export function createKitchenViewer(THREE, mount, settings) {
   }
 
   function resize() {
+    sceneDirty = true;
     width = mount.clientWidth;
     height = mount.clientHeight;
     if (!width || !height) return;
@@ -106,10 +112,11 @@ export function createKitchenViewer(THREE, mount, settings) {
   }
 
   function setCamera() {
-    const horizontal = radius * Math.cos(elevation);
+    const angle = Math.min(elevation + overview, 1.08);
+    const horizontal = radius * Math.cos(angle);
     camera.position.set(
       target.x + Math.sin(azimuth) * horizontal,
-      target.y + Math.sin(elevation) * radius,
+      target.y + Math.sin(angle) * radius,
       target.z + Math.cos(azimuth) * horizontal
     );
     camera.lookAt(target);
@@ -130,19 +137,68 @@ export function createKitchenViewer(THREE, mount, settings) {
     const still = settings.reducedMotion.matches;
     const delta = Math.min(60, Math.max(14, now - (lastFrame || now)));
     lastFrame = now;
-    const moving = cake.update(still ? Infinity : delta);
+    const morphing = cake.update(still ? Infinity : delta);
+    const arrangement = layout.update(delta, still);
     const easing = still ? 1 : 1 - Math.exp(-delta / 145);
     const approach = (value, goal) => Math.abs(goal - value) < .002 ? goal : THREE.MathUtils.lerp(value, goal, easing);
-    cakeScale = approach(cakeScale, frameSize.scale);
-    radius = approach(radius, frameSize.distance);
+    const goalScale = frameSize.scale * arrangement.crowdScale;
+    const goalOverview = arrangement.count > 1 ? Math.min(.38, arrangement.count * .047) : 0;
+    cakeScale = approach(cakeScale, goalScale);
+    centerX = approach(centerX, arrangement.centerX);
+    centerZ = approach(centerZ, arrangement.centerZ);
+    spanX = approach(spanX, arrangement.spanX);
+    spanZ = approach(spanZ, arrangement.spanZ);
+    overview = approach(overview, goalOverview);
+
+    const servingRadius = 1.88 * Math.max(cakeScale, cakeScale ** .85);
+    const platterScale = servingRadius / 1.88;
+    const cell = servingRadius * 2 + .49;
+    const tableWidth = Math.max(6.35, spanX * cell + servingRadius * 2 + 3.32);
+    const tableDepth = Math.max(5, spanZ * cell + servingRadius * 2 + 1.22);
+    const distance = arrangement.count === 1 && spanX === 0 && spanZ === 0
+      ? frameSize.distance
+      : Math.max(frameSize.distance, Math.hypot(spanX * cell / 2 + servingRadius, spanZ * cell / 2 + servingRadius)
+        / Math.sin(Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(camera.aspect, 1))) * 1.08);
+    radius = approach(radius, distance);
     target.y = .48 + (cakeScale - 1) * .44;
-    cake.setScale(cakeScale);
-    // Keep the platter under larger cake bases without shrinking it for Small.
-    const plateScale = 1 + Math.max(0, cakeScale - 1) * .80;
-    plate.scale.set(plateScale, 1, plateScale);
-    plateRing.scale.set(plateScale, plateScale, 1);
-    const cakeHeight = cake.height();
+    camera.far = Math.max(45, radius * 2.8);
+    camera.updateProjectionMatrix();
+    kitchen.userData.reshape(tableWidth, tableDepth, radius);
+
+    const resizing = cakeScale !== goalScale || radius !== distance || centerX !== arrangement.centerX
+      || centerZ !== arrangement.centerZ || spanX !== arrangement.spanX || spanZ !== arrangement.spanZ || overview !== goalOverview;
+    if (sceneDirty || morphing || arrangement.moving || resizing) {
+      sceneDirty = resizing || morphing || arrangement.moving;
+      plate.count = arrangement.count;
+      shadow.count = arrangement.count;
+      for (let index = 0; index < arrangement.count; index++) {
+        const item = layout.items[index];
+        const shown = item.state !== 'off';
+        const scale = shown ? cakeScale : .00001;
+        const x = (item.x - centerX) * cell;
+        const z = (item.z - centerZ) * cell;
+        transform.rotation.set(0,0,0);
+        transform.position.set(x,item.y,z);
+        transform.scale.setScalar(scale);
+        transform.updateMatrix();
+        transforms[index].copy(transform.matrix);
+        transform.scale.set(platterScale * (shown ? 1 : .00001), 1, platterScale * (shown ? 1 : .00001));
+        transform.updateMatrix();
+        plate.setMatrixAt(index,transform.matrix);
+        transform.rotation.x = -Math.PI / 2;
+        transform.position.y = -.183;
+        transform.scale.setScalar(Math.max(.00001, shown ? platterScale * Math.max(.22, 1 - item.y / 5.1) : 0));
+        transform.updateMatrix();
+        shadow.setMatrixAt(index,transform.matrix);
+        if (index === 0) steamAnchor.position.set(x,0,z);
+      }
+      plate.instanceMatrix.needsUpdate = true;
+      shadow.instanceMatrix.needsUpdate = true;
+      cakes.update(transforms.slice(0, arrangement.count));
+    }
+    const cakeHeight = cake.height() * cakeScale;
     steam.update(now / 1000, cakeHeight ? steamLevel : 0, cakeHeight, still);
+    const lightMoving = atmosphere.update(delta, now / 1000, still);
     setCamera();
     if (depthEnabled) {
       try {
@@ -156,8 +212,9 @@ export function createKitchenViewer(THREE, mount, settings) {
     } else {
       renderer.render(scene, camera);
     }
-    const resizing = cakeScale !== frameSize.scale || radius !== frameSize.distance;
-    if (moving || resizing || film || (cakeHeight && steamLevel > 0 && !still)) frame = requestAnimationFrame(render);
+    if (morphing || resizing || arrangement.moving || lightMoving || film || (cakeHeight && steamLevel > 0 && !still)) {
+      frame = requestAnimationFrame(render);
+    }
   }
 
   function stopFilm(message = 'Filmmodus gestopt.') {
@@ -228,6 +285,19 @@ export function createKitchenViewer(THREE, mount, settings) {
     setRecipe(values) {
       cake.setRecipe(values);
       frameSize = customSize(values.size);
+      sceneDirty = true;
+      requestRender();
+    },
+    setQuantity(value) {
+      const quantity = Math.min(limit, Math.max(1, Math.trunc(value)));
+      if (quantity === requestedQuantity) return;
+      requestedQuantity = quantity;
+      layout.setQuantity(quantity);
+      sceneDirty = true;
+      requestRender();
+    },
+    setAtmosphere(value) {
+      atmosphere.set(value);
       requestRender();
     },
     setVisible(value) {

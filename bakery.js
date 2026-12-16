@@ -19,7 +19,11 @@ const defaults = {
     { id: 'keksi', name: 'Keksi', color: '#794531', price: 1800, active: true },
     { id: 'gele-cake', name: 'Gele Cake', color: '#8a551d', price: 1600, active: true },
     { id: 'viadu', name: 'Viadu', color: '#48543a', price: 2200, active: true },
-    { id: 'bojo', name: 'Bojo', color: '#8a493b', price: 1900, active: true }
+    { id: 'bojo', name: 'Bojo', color: '#8a493b', price: 1900, active: true },
+    { id: 'ananascake', name: 'Ananascake', color: '#946034', price: 1950, active: true },
+    { id: 'allakondre', name: 'Allakondre-cake', color: '#955761', price: 2250, active: true },
+    { id: 'pandanspekkoek', name: 'Pandanspekkoek', color: '#626748', price: 2300, active: true },
+    { id: 'pruimencake', name: 'Pruimencake', color: '#714a43', price: 2150, active: true }
   ],
   orders: [], inquiries: [], subscribers: [], cart: [], discounts: [],
   settings: { limit: 8, lead: 2, closed: [], paused: false }
@@ -27,7 +31,11 @@ const defaults = {
 const key = 'sranan-sweets-demo-v1';
 function read() {
   try {
-    return { ...structuredClone(defaults), ...JSON.parse(localStorage.getItem(key)) };
+    const saved = JSON.parse(localStorage.getItem(key));
+    const state = { ...structuredClone(defaults), ...saved };
+    const known = new Set(state.products.map(product => product.id));
+    state.products.push(...defaults.products.filter(product => !known.has(product.id)));
+    return state;
   } catch {
     return structuredClone(defaults);
   }
@@ -81,10 +89,10 @@ function renderProducts() {
   if ($('filter').value === 'price') products.sort((a, b) => a.price - b.price);
   $('products').innerHTML = products.map(product => `
     <article class="card">
-      <button class="tile" data-product="${product.id}" style="--tile:${product.color}" aria-label="Bekijk ${escapeHtml(product.name)}"></button>
+      <button class="tile product-photo" data-product="${product.id}" style="--tile:${product.color}" aria-label="Bekijk ${escapeHtml(product.name)}"><img src="product-${product.id}.webp" width="620" height="620" loading="lazy" decoding="async" alt=""></button>
       <h3>${escapeHtml(product.name)}</h3>
       <p class="note">${product.active ? 'Vanaf ' + money(product.price) : 'Tijdelijk niet beschikbaar'}</p>
-      <button class="text-button" data-product="${product.id}">Bekijk product ↗</button>
+      <a class="text-button" href="product-${product.id}.html">Over ${escapeHtml(product.name)} ↗</a>
     </article>`).join('') || '<p>Er zijn momenteel geen beschikbare producten.</p>';
   renderCount(state);
 }
@@ -96,7 +104,7 @@ function renderCount(state = read()) {
 function showProduct(id) {
   const product = read().products.find(entry => entry.id === id);
   show($('product'), dialogTitle(product.name) + `
-    <div class="tile detail-art" data-art="${product.id}" role="img" aria-label="Conceptbeeld van ${escapeHtml(product.name)}"></div><p class="note">Voorbeeldproduct. Ingrediënten, allergenen, bewaring, houdbaarheid en porties wachten op goedkeuring.</p>
+    <img class="detail-art" src="product-${product.id}.webp" width="620" height="620" alt="Conceptbeeld van ${escapeHtml(product.name)}"><p class="note">Voorbeeldproduct. Ingrediënten, allergenen, bewaring, houdbaarheid en porties wachten op goedkeuring.</p>
     <form id="add"><div class="fields">
     <label>Formaat<select name="size">${sizes.map((size, index) => `<option value="${index}">${size.name} · ${money(product.price + size.extra)}</option>`).join('')}</select></label>
     <label>Aantal<input name="quantity" type="number" min="1" max="20" value="1" required></label>
@@ -114,7 +122,7 @@ function showProduct(id) {
     }
     write(state);
     $('product').close();
-    renderProducts();
+    renderStore();
     $('feedback').textContent = product.name + ' toegevoegd aan je mandje.';
     setTimeout(() => { $('feedback').textContent = ''; }, 2500);
   };
@@ -441,15 +449,7 @@ function handlePublicForms() {
     event.target.reset();
     event.target.querySelector('[role=status]').textContent = 'Testaanvraag bewaard in het lokale dashboard.';
   };
-  $('signup').onsubmit = event => {
-    event.preventDefault();
-    const state = read();
-    const email = new FormData(event.target).get('email').trim().toLowerCase();
-    if (!state.subscribers.some(person => person.email === email)) state.subscribers.push({ email, at: new Date().toISOString() });
-    write(state);
-    event.target.reset();
-    event.target.querySelector('[role=status]').textContent = 'Testinschrijving lokaal geregistreerd.';
-  };
+
 }
 
 function renderBaking() {
@@ -487,7 +487,7 @@ function renderOffice() {
     <label class="check"><input type="checkbox" name="active" ${product.active ? 'checked' : ''}> Beschikbaar</label><button class="button">Bewaar</button></form></details>`).join('');
   $('requests').innerHTML = state.inquiries.map(item => `<details><summary>${escapeHtml(item.name)}</summary><p>${escapeHtml(item.email)}</p><p>${escapeHtml(item.message)}</p></details>`).join('') || '<p>Geen aanvragen.</p>';
   const customers = new Set(state.orders.map(order => order.email.toLowerCase()));
-  $('customers').textContent = `${customers.size} unieke besteladressen · ${state.subscribers.length} testinschrijvingen`;
+  $('customers').textContent = `${customers.size} unieke besteladressen · ${state.subscribers.length} testinschrijvingen · Echte inschrijvingen staan in Brevo.`;
 }
 
 function initOffice() {
@@ -540,6 +540,26 @@ function initOffice() {
     renderBaking();
     renderDiscounts();
   });
+}
+
+function renderStore() {
+  if ($('products')) renderProducts();
+  else {
+    const state = read();
+    const button = $('detail-buy');
+    const product = state.products.find(entry => entry.id === button.dataset.product);
+    button.disabled = !product?.active;
+    button.textContent = product?.active ? 'Kies formaat en aantal' : 'Tijdelijk niet beschikbaar';
+    $('detail-price').textContent = product?.active ? 'Demo vanaf ' + money(product.price) : '';
+    renderCount(state);
+  }
+}
+
+if ($('detail-buy')) {
+  $('bag').onclick = () => showCart();
+  $('detail-buy').onclick = event => showProduct(event.currentTarget.dataset.product);
+  renderStore();
+  addEventListener('storage', event => { if (event.key === key) renderStore(); });
 }
 
 if ($('products')) {

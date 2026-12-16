@@ -1,4 +1,4 @@
-import { createKitchenViewer } from './cake-viewer.js?v=bojo';
+import { createKitchenViewer } from './cake-viewer.js?v=tafel';
 
 const form = document.querySelector('#cake-builder');
 const stage = document.querySelector('#cake-stage');
@@ -11,6 +11,7 @@ const depth = document.querySelector('#depth-cake');
 const status = document.querySelector('#scene-status');
 const steam = document.querySelector('#steam-amount');
 const steamValue = document.querySelector('#steam-value');
+const kitchenMood = document.querySelector('#kitchen-mood');
 const show3D = document.querySelector('#show-3d');
 const caption = document.querySelector('#preview-caption');
 const visualName = document.querySelector('#visual-name');
@@ -26,12 +27,13 @@ function selections() {
     icon.dataset.value = values[icon.dataset.icon];
   });
   const size = customSize(values.size);
-  document.querySelector('#visual-size').textContent = size.name;
+  document.querySelector('#visual-size').firstChild.textContent = size.name + ' · ';
   stage.style.setProperty('--cake-scale', size.scale);
   stage.dataset.style = values.style;
   stage.dataset.icing = values.icing;
   stage.dataset.topping = values.topping;
   viewer?.setRecipe(values);
+  updateQuantity();
   return values;
 }
 
@@ -43,7 +45,14 @@ function setPreview(visible) {
   else toggle.focus();
 }
 
+function updateQuantity() {
+  const count = Math.min(20, Math.max(1, Number(form.elements.quantity.value) || 1));
+  document.querySelector('#visual-count').textContent = count + (count === 1 ? ' cake' : ' cakes');
+  viewer?.setQuantity(count);
+}
 form.addEventListener('change', selections);
+form.elements.quantity.addEventListener('input', updateQuantity);
+kitchenMood.addEventListener('change', () => viewer?.setAtmosphere(kitchenMood.value));
 steam.oninput = () => {
   steamValue.textContent = steam.value + '%';
   viewer?.setSteam(Number(steam.value) / 100);
@@ -96,6 +105,8 @@ async function loadPreview() {
     film.hidden = false;
     depth.hidden = false;
     steam.closest('label').hidden = false;
+    kitchenMood.closest('label').hidden = false;
+    viewer.setAtmosphere(kitchenMood.value);
     viewer.setSteam(Number(steam.value) / 100);
     mount.tabIndex = 0;
     stage.classList.add('ready');
