@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Sranan Sweets — Surinaamse familiebakkerij</title><link rel="stylesheet" href="style.css"><script src="cake-options.js" defer></script><script src="bakery.js?v=keukenfilm" defer></script><script src="home-motion.js" defer></script>
+<a class="skip" href="#main">Naar inhoud</a>
+<div class="notice">✦ &nbsp; Winkelprototype · gebruik fictieve gegevens</div>
+<header><a class="brand" href="index.html"><span>Sranan <i>Sweets</i></span></a><nav aria-label="Hoofdnavigatie"><a href="#winkel">De winkel</a><a href="cake.html">Maak je eigen cake</a><a href="#verhaal">Ons verhaal</a><a href="#bestellen">Zo bestel je</a></nav><button id="bag">Mandje <span id="count">0</span></button></header>
+<main id="main">
+<section class="hero" aria-labelledby="welcome">
+  <div class="intro">
+    <p class="eyebrow">Surinaamse familiebakkerij</p>
+    <h1 id="welcome">De smaak<br> van <em>thuis.</em></h1>
+    <p>Surinaams gebak voor bij de koffie, aan tafel en op de dagen die je samen viert.</p>
+    <a class="button" href="#winkel">Direct bestellen <span aria-hidden="true">↗</span></a>
+  </div>
+  <figure class="hero-art photo">
+    <img src="warme-keuken.webp" alt="Handen zetten een plak cake op een crèmekleurig bord in een keuken met warm daglicht" fetchpriority="high" width="850" height="1063">
+    <figcaption>Conceptbeeld</figcaption>
+  </figure>
+</section>
+<div class="forest-art" data-parallax aria-hidden="true">
+  <img src="regenwoud.webp" width="1440" height="660" alt="" loading="lazy" decoding="async">
+</div>
+<section class="wrap" id="winkel"><div class="heading"><div><p class="eyebrow">Uit de bakkerij</p><h2>Surinaamse <em>klassiekers.</em></h2></div><label>Toon <select id="filter"><option value="all">Alle producten</option><option value="available">Beschikbaar</option><option value="price">Prijs laag–hoog</option></select></label></div><p class="note">Conceptbeelden, voorbeeldprijzen en testformaten.</p><div id="products" class="grid"></div>
+  <div class="cake-callout"><a href="cake.html" class="button">Stel je eigen cake samen ↗</a><p>Kies je cake, smaak en afwerking in de cakebouwer.</p></div>
+</section>
+<section class="story box-story" id="verhaal" aria-labelledby="box-title">
+  <div class="story-copy">
+    <p class="eyebrow">Van onze keuken naar jouw tafel</p>
+    <h2 id="box-title">Met liefde <em>ingepakt.</em></h2>
+    <p>Een doosje Surinaams gebak om mee te nemen, cadeau te geven of samen open te maken.</p>
+    <button class="button" id="open-box" type="button" aria-expanded="false" aria-controls="gift-interior" hidden>Open het doosje <span aria-hidden="true">↗</span></button>
+  </div>
+  <figure class="gift-stage" id="gift-stage">
+    <div class="gift-scene">
+      <img id="gift-interior" src="doosje.webp" width="850" height="1063" loading="lazy" alt="Een open abrikooskleurig doosje met vier stukken Surinaams gebak en een roze kaartje">
+      <div class="gift-lid" aria-hidden="true"><span><small>SURINAAMS GEBAK</small>Sranan <i>Sweets</i></span></div>
+    </div>
+    <figcaption>Verpakkingsconcept</figcaption>
+  </figure>
+</section>
+<section class="wrap" id="bestellen"><p class="eyebrow">Zo werkt de demo</p><h2>Van oven <em>naar tafel.</em></h2><ol class="steps"><li>Kies je gebak en formaat.</li><li>Plan een vrij afhaalmoment.</li><li>Bekijk je testorder in het dashboard.</li></ol><p><a href="keukenfilm.html">Kijk mee in de keuken ↗</a></p><details><summary>Kan ik in de demo betalen?</summary><p>De checkout simuleert een betaling. Er wordt geen geld afgeschreven.</p></details><details><summary>Waar vind ik ingrediënten en allergenen?</summary><p>De bakkerij vult deze gegevens per product in na controle van haar eigen recepten.</p></details></section>
+<section class="story" id="contact"><div><p class="eyebrow">Voor een bijzondere gelegenheid</p><h2>Op <em>aanvraag.</em></h2></div><form id="inquiry"><label>Naam<input name="name" required maxlength="80"></label><label>E-mailadres<input type="email" name="email" required maxlength="120"></label><label>Je aanvraag<textarea name="message" rows="3" required maxlength="500"></textarea></label><button class="button">Bewaar testaanvraag</button><p role="status"></p></form></section>
+<section class="newsletter"><div><p class="eyebrow">Nieuwsbrief</p><h2>Vers uit de <em>oven.</em></h2></div><form id="signup"><label>Testadres<input name="email" type="email" required maxlength="120"></label><label class="check"><input type="checkbox" required> Ik wil de aanmelding simuleren.</label><button class="button">Test inschrijving ↗</button><p role="status"></p></form></section>
+</main><footer><span>✿ &nbsp; Sranan Sweets</span><a href="#contact">Aanvraag op maat</a><a href="dashboard.html">Bakkerijdashboard ↗</a></footer>
+<dialog id="product" aria-label="Productdetails"></dialog><dialog id="cart" aria-label="Winkelmandje"></dialog><div id="feedback" role="status"></div>

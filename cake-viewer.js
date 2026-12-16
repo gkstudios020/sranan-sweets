@@ -1,0 +1,253 @@
+import { createKitchen } from './kitchen-scene.js';
+import { createCakeModel } from './cake-model.js';
+import { createSteam } from './cake-steam.js';
+
+export function createKitchenViewer(THREE, mount, settings) {
+  const context = document.createElement('canvas').getContext('webgl2', { alpha: true, antialias: true });
+  if (!context) throw new Error('WebGL 2 ontbreekt');
+  const renderer = new THREE.WebGLRenderer({ canvas: context.canvas, context, alpha: true, antialias: true });
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.22;
+  mount.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, .1, 45);
+  const target = new THREE.Vector3(0, .48, 0);
+  scene.add(createKitchen(THREE));
+
+  scene.add(new THREE.HemisphereLight('#fff8e9', '#86614e', 1.65));
+  const key = new THREE.DirectionalLight('#fff0d6', 2.1);
+  key.position.set(-4, 6, 3);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight('#ffd6bc', .87);
+  rim.position.set(3, 3, -4);
+  scene.add(rim);
+
+  const platform = new THREE.Group();
+  scene.add(platform);
+  const plate = new THREE.Mesh(
+    new THREE.LatheGeometry([
+      new THREE.Vector2(0, -.17), new THREE.Vector2(1.48, -.17),
+      new THREE.Vector2(1.72, -.145), new THREE.Vector2(1.87, -.08),
+      new THREE.Vector2(1.88, -.025), new THREE.Vector2(1.83, .005),
+      new THREE.Vector2(1.68, -.018), new THREE.Vector2(1.47, -.032),
+      new THREE.Vector2(0, -.032)
+    ], 96),
+    new THREE.MeshStandardMaterial({ color: '#fff2dd', roughness: .36, side: THREE.DoubleSide })
+  );
+  platform.add(plate);
+
+  const plateRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.80, .015, 8, 84),
+    new THREE.MeshStandardMaterial({ color: '#bc765d', roughness: .63 })
+  );
+  plateRing.rotation.x = -Math.PI / 2;
+  plateRing.position.y = -.017;
+  platform.add(plateRing);
+
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = shadowCanvas.height = 128;
+  const shadowContext = shadowCanvas.getContext('2d');
+  const radial = shadowContext.createRadialGradient(64, 64, 22, 64, 64, 64);
+  radial.addColorStop(0, '#814d33aa');
+  radial.addColorStop(.63, '#814d3355');
+  radial.addColorStop(1, '#814d3300');
+  shadowContext.fillStyle = radial;
+  shadowContext.fillRect(0, 0, 128, 128);
+  const shadowMap = new THREE.CanvasTexture(shadowCanvas);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 5.1), new THREE.MeshBasicMaterial({
+    map: shadowMap, transparent: true, depthWrite: false
+  }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(.28, -.182, .04);
+  scene.add(shadow);
+
+  const cake = createCakeModel(THREE, platform);
+  const steam = createSteam(THREE, platform);
+  const defaultAzimuth = .48;
+  const defaultElevation = .33;
+  const radius = 7.7;
+  const revolution = Math.PI * 2;
+  const filmDuration = 12000;
+  let azimuth = defaultAzimuth;
+  let elevation = defaultElevation;
+  let film = null;
+  let frame = 0;
+  let lastFrame = 0;
+  let visible = true;
+  let inView = true;
+  let width = 0;
+  let height = 0;
+  let depthEffect;
+  let depthEnabled = false;
+  let pointer;
+  let steamLevel = .65;
+
+  function requestRender() {
+    if (!frame && visible && inView && width && height && !document.hidden) {
+      lastFrame = 0;
+      frame = requestAnimationFrame(render);
+    }
+  }
+
+  function resize() {
+    width = mount.clientWidth;
+    height = mount.clientHeight;
+    if (!width || !height) return;
+    camera.aspect = width / height;
+    camera.fov = width / height > 1.25 ? 33 : 37;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    depthEffect?.resize(width, height);
+    requestRender();
+  }
+
+  function setCamera() {
+    const horizontal = radius * Math.cos(elevation);
+    camera.position.set(
+      target.x + Math.sin(azimuth) * horizontal,
+      target.y + Math.sin(elevation) * radius,
+      target.z + Math.cos(azimuth) * horizontal
+    );
+    camera.lookAt(target);
+  }
+
+  function render(now) {
+    frame = 0;
+    if (!visible || !inView || document.hidden) return;
+    if (film) {
+      film.start ??= now;
+      const progress = Math.min((now - film.start) / filmDuration, 1);
+      const ease = progress * progress * (3 - 2 * progress);
+      azimuth = film.azimuth + revolution * ease;
+      const arc = .086 * Math.sin(Math.PI * progress) ** 2;
+      elevation = THREE.MathUtils.clamp(film.elevation + arc, .12, .91);
+      if (progress === 1) stopFilm('Filmrondje klaar.');
+    }
+    const still = settings.reducedMotion.matches;
+    const delta = Math.min(60, Math.max(14, now - (lastFrame || now)));
+    lastFrame = now;
+    const moving = cake.update(still ? Infinity : delta);
+    const cakeHeight = cake.height();
+    steam.update(now / 1000, cakeHeight ? steamLevel : 0, cakeHeight, still);
+    setCamera();
+    if (depthEnabled) {
+      try {
+        depthEffect.render(radius - .25);
+      } catch {
+        depthEnabled = false;
+        renderer.setRenderTarget(null);
+        settings.onDepthFailure();
+        renderer.render(scene, camera);
+      }
+    } else {
+      renderer.render(scene, camera);
+    }
+    if (moving || film || (cakeHeight && steamLevel > 0 && !still)) frame = requestAnimationFrame(render);
+  }
+
+  function stopFilm(message = 'Filmmodus gestopt.') {
+    if (!film) return;
+    film = null;
+    azimuth %= revolution;
+    settings.onFilm(false, message);
+  }
+
+  function orbit(horizontal, vertical) {
+    stopFilm();
+    azimuth = (azimuth + horizontal) % revolution;
+    elevation = THREE.MathUtils.clamp(elevation + vertical, .12, .91);
+    requestRender();
+  }
+
+  const canvas = renderer.domElement;
+  canvas.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    if (event.pointerType === 'mouse') mount.focus({ preventScroll: true });
+    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture(event.pointerId);
+    mount.classList.add('grabbing');
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (event.pointerId !== pointer?.id) return;
+    orbit((pointer.x - event.clientX) * .009, (event.clientY - pointer.y) * .007);
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+  });
+  canvas.addEventListener('lostpointercapture', event => {
+    if (event.pointerId !== pointer?.id) return;
+    pointer = undefined;
+    mount.classList.remove('grabbing');
+  });
+
+  mount.addEventListener('keydown', event => {
+    const directions = { ArrowLeft: [-.14, 0], ArrowRight: [.14, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] };
+    const direction = directions[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    orbit(...direction);
+  });
+
+  function cancelFrame() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  new ResizeObserver(resize).observe(mount);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (inView) requestRender();
+    else {
+      stopFilm();
+      cancelFrame();
+    }
+  }).observe(mount);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopFilm();
+      cancelFrame();
+    } else requestRender();
+  });
+  resize();
+
+  return {
+    setRecipe(values) {
+      cake.setRecipe(values);
+      requestRender();
+    },
+    setVisible(value) {
+      visible = value;
+      if (visible) resize();
+      else {
+        stopFilm();
+        cancelFrame();
+      }
+    },
+    turn() {
+      orbit(Math.PI / 4, 0);
+    },
+    toggleFilm() {
+      if (film) {
+        stopFilm();
+      } else {
+        film = { azimuth, elevation };
+        settings.onFilm(true, 'De camera draait één rondje om de cake.');
+        requestRender();
+      }
+    },
+    setSteam(value) {
+      steamLevel = value;
+      requestRender();
+    },
+    async setDepth(value) {
+      if (value && !depthEffect) {
+        const { createDepthEffect } = await import('./cake-dof.js');
+        depthEffect = createDepthEffect(renderer, scene, camera);
+        if (width && height) depthEffect.resize(width, height);
+      }
+      depthEnabled = value;
+      requestRender();
+    }
+  };
+}

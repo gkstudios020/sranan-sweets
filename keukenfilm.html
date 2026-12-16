@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Van beslag tot cake · Sranan Sweets</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="keukenfilm.css">
+  <script src="cake-options.js" defer></script>
+  <script src="bakery.js?v=keukenfilm" defer></script>
+  <script type="module" src="keukenfilm.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Sranan <i>Sweets</i></a>
+    <nav aria-label="Winkel"><a href="index.html#winkel">Naar de winkel</a><a href="cake.html">Maak je eigen cake</a></nav>
+  </header>
+  <main class="film-page">
+    <p class="eyebrow">Een kijkje in de keuken</p>
+    <h1>Van beslag <em>tot cake.</em></h1>
+    <p id="film-intro">Bekijk een 3D-impressie van hoe je cake wordt klaargemaakt.</p>
+    <div class="film-layout">
+      <section class="film-stage" aria-label="Keukenfilm">
+        <div id="film-canvas" class="film-canvas" aria-hidden="true"></div>
+        <div class="film-caption">
+          <p class="eyebrow" id="shot-number">1 / 3</p>
+          <h2 id="shot-title">Beslag in de vorm</h2>
+          <p id="shot-description"></p>
+        </div>
+      </section>
+      <section class="film-controls" aria-label="Filmbediening">
+        <div class="film-chapters" aria-label="Kies een scène">
+          <button type="button" data-shot="0" aria-pressed="true">1. Beslag</button>
+          <button type="button" data-shot="1" aria-pressed="false">2. Oven</button>
+          <button type="button" data-shot="2" aria-pressed="false">3. Afwerking</button>
+        </div>
+        <div class="film-actions">
+          <button type="button" id="film-play" class="button" hidden>Speel de film</button>
+          <progress id="film-progress" aria-label="Voortgang keukenfilm" max="12" value="0" hidden></progress>
+        </div>
+        <p id="film-note" class="note">Dit is een impressie bij je testbestelling.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
