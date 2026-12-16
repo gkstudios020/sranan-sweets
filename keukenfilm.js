@@ -1,5 +1,5 @@
-import { createKitchen } from './kitchen-scene.js';
-import { createCakeModel } from './cake-model.js';
+import { createKitchen } from './kitchen-scene.js?v=bojo';
+import { createCakeModel } from './cake-model.js?v=bojo';
 import { createSteam } from './cake-steam.js';
 
 const shots = [
@@ -10,14 +10,16 @@ const shots = [
 const demo = { base:'classic', style:'rainbow', flavour:'plain', filling:'none', icing:'rose', topping:'sprinkles' };
 const params = new URLSearchParams(location.search);
 const order = read().orders.find(entry => entry.id === params.get('order'));
-const savedCake = order?.rows[Number(params.get('cake'))]?.recipe;
+const savedRow = order?.rows[Number(params.get('cake'))];
+const savedCake = savedRow?.recipe;
+const filmSize = customSize(savedRow?.size);
 const recipe = (savedCake && cakeRecipe(savedCake)) || demo;
 const recipeName = cakeOptions.style[recipe.style];
 const finish = [recipe.icing === 'none' ? '' : cakeOptions.icing[recipe.icing], recipe.topping === 'none' ? '' : cakeOptions.topping[recipe.topping]].filter(Boolean);
 shots[2].description = finish.length ? 'De afwerking van je ' + recipeName.toLowerCase() + ' met ' + finish.join(' en ').toLowerCase() + '.' : 'Je ' + recipeName.toLowerCase() + ' blijft puur, zonder glazuur of topping.';
 const $film = id => document.getElementById(id);
 $film('film-intro').textContent = savedCake
-  ? recipeName + ' uit testbestelling ' + order.id + '.'
+  ? recipeName + ' · ' + (savedRow.size === 0 ? 'Standaard' : filmSize.name) + ' · testbestelling ' + order.id + '.'
   : recipeName + ' · voorbeeld van de keukenfilm.';
 const mount = $film('film-canvas');
 const playButton = $film('film-play');
@@ -116,7 +118,7 @@ function createFilm(THREE) {
     return new THREE.LatheGeometry(profile.map(([r,y]) => new THREE.Vector2(r,y)),steps);
   }
   const steel = material('#74615b',.36,.42);
-  const batter = material({brown:'#ad6349',rainbow:'#eeb893',yellow:'#f1ba6d'}[recipe.style], .39);
+  const batter = material({brown:'#ad6349',rainbow:'#eeb893',yellow:'#f1ba6d',bojo:'#e2a568'}[recipe.style], .39);
   const ceramic = material('#d5917d', .42);
   const cakePan = lathe([[0,0],[.94,0],[.98,.025],[1.04,.36],[1.06,.40],[1.01,.41],[.98,.36],[.9,.05],[0,.05]]);
   const pourSetup = new THREE.Group();
@@ -164,6 +166,11 @@ function createFilm(THREE) {
   scene.add(finishing);
   mesh(finishing,lathe([[0,-.18],[1.35,-.18],[1.74,-.13],[1.86,-.04],[1.85,.012],[1.65,-.01],[1.35,-.035],[0,-.035]]),material('#fff3db',.34),0,0,0);
   const cake = createCakeModel(THREE,finishing);
+  const sceneScale = filmSize.scale;
+  cake.setScale(sceneScale);
+  const plate = finishing.children[0];
+  const plateScale = 1 + Math.max(0, sceneScale - 1) * .80;
+  plate.scale.set(plateScale, 1, plateScale);
   const steam = createSteam(THREE,finishing);
   const shower = new THREE.Group();
   finishing.add(shower);
@@ -221,14 +228,17 @@ function createFilm(THREE) {
       cake.update(Infinity);
       steam.update(time * 4, .65, cake.height(), reducedMotion.matches);
       icingDrizzle.visible = recipe.icing !== 'none' && time > .16 && time < .46;
-      icingDrizzle.position.x = .33 * Math.sin(time * 10);
+      icingDrizzle.position.x = .33 * Math.sin(time * 10) * sceneScale;
+      icingDrizzle.position.y = cake.height() + .52;
       shower.visible = recipe.topping !== 'none' && time > .49 && time < .73;
       grains.forEach((grain, item) => {
-        grain.position.y = 1.04 + Math.max(.03, 1.41 - (time-.49)*5.5 + (item % 8) * .046);
+        grain.position.y = cake.height() + Math.max(.03, 1.41 - (time-.49)*5.5 + (item % 8) * .046);
         grain.rotation.z = time * 5 + item;
       });
       position.set(3.1-time*1.6,2.95-time*.55,5.7-time*.46);
-      aim.set(0,.62,0);
+      const framing = 1 + (sceneScale - 1) * .40;
+      position.multiplyScalar(framing);
+      aim.set(0,.62 + (sceneScale - 1) * .38,0);
     }
     camera.position.copy(position);
     camera.lookAt(aim);

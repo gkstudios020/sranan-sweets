@@ -136,23 +136,107 @@ export function createKitchen(THREE) {
   box(right, 1.62, .72, .042, -1.55, -1.88, 1.34, surface('#66554b', .26));
   box(right, 1.62, .045, .12, -1.55, -1.42, 1.37, materials.brass);
 
-  const tableTop = box(room, 6.05, .205, 4.72, 0, -.289, 0, materials.wood);
+  // Two small accents share the warm clay and rainforest palette of the website.
+  const fern = surface('#37694e', .82);
+  const leafGreen = surface('#698655', .72);
+  const stem = surface('#405e3c');
+  function plant(parent, x, y, z, scale) {
+    const group = new THREE.Group();
+    group.position.set(x, y, z);
+    group.scale.setScalar(scale);
+    parent.add(group);
+    pot(group, [[0,0],[.26,0],[.31,.1],[.36,.53],[.33,.58],[.28,.58],[.26,.46],[0,.46]], 0,0,0,materials.clay);
+    const leafShape = new THREE.Shape();
+    leafShape.moveTo(0,0);
+    leafShape.bezierCurveTo(-.39,.14,-.38,.66,0,.98);
+    leafShape.bezierCurveTo(.36,.63,.36,.19,0,0);
+    const leafGeometry = new THREE.ShapeGeometry(leafShape,12);
+    const leafColors = [fern,leafGreen].map(paint => { const leaf = paint.clone(); leaf.side = THREE.DoubleSide; return leaf; });
+    for (let branch = 0; branch < 7; branch++) {
+      const turn = branch * Math.PI * .83;
+      const spray = new THREE.Group();
+      spray.rotation.y = turn;
+      group.add(spray);
+      const stalk = box(spray,.033,.74,.032,0,.77,.07,stem);
+      stalk.rotation.x = .27;
+      const leaf = new THREE.Mesh(leafGeometry,leafColors[branch % leafColors.length]);
+      leaf.position.set(0,1.08-branch*.031,.18);
+      leaf.rotation.x = .45 + (branch%3)*.20;
+      leaf.scale.setScalar(.78 + (branch%3)*.12);
+      spray.add(leaf);
+    }
+  }
+  plant(back, -.15, -.96, .65, .77);
+  plant(left, 4.65, -2.62, .76, 1.18);
+
+  function wallPrint(parent, x, y) {
+    box(parent,1.56,1.89,.09,x,y,.15,materials.walnut);
+    const paper = document.createElement('canvas');
+    paper.width = 160;
+    paper.height = 195;
+    const brush = paper.getContext('2d');
+    brush.fillStyle = '#f9e1ba';
+    brush.fillRect(0,0,160,195);
+    brush.fillStyle = '#b7524b';
+    brush.beginPath();
+    brush.arc(114,58,27,0,Math.PI*2);
+    brush.fill();
+    brush.strokeStyle = '#506745';
+    brush.lineWidth = 3;
+    brush.beginPath();
+    brush.moveTo(42,180);
+    brush.quadraticCurveTo(63,103,112,29);
+    brush.stroke();
+    for (const [px,py,angle,color] of [[61,126,-.82,'#315943'],[79,98,.62,'#688454'],[90,75,-.78,'#315943'],[108,51,.55,'#789363']]) {
+      brush.save();
+      brush.translate(px,py);
+      brush.rotate(angle);
+      brush.fillStyle = color;
+      brush.beginPath();
+      brush.ellipse(0,-20,11,29,0,0,Math.PI*2);
+      brush.fill();
+      brush.restore();
+    }
+    const map = new THREE.CanvasTexture(paper);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const print = new THREE.Mesh(new THREE.PlaneGeometry(1.40,1.71), new THREE.MeshBasicMaterial({map,toneMapped:false}));
+    print.position.set(x,y,.207);
+    parent.add(print);
+  }
+  wallPrint(back, -6.25, 1.63);
+  wallPrint(front, -3.2, 1.46);
+
+  const lampPaint = surface('#b96a46',.54);
+  const bulbPaint = new THREE.MeshStandardMaterial({ color:'#f8c783', emissive:'#ed762a', emissiveIntensity:.75 });
+  for (const x of [-2.5,2.1]) {
+    box(room,.03,1.10,.03,x,4.35,-3.15,materials.walnut);
+    pot(room,[[.54,0],[.52,.10],[.32,.37],[.08,.48],[0,.48]],x,3.55,-3.15,lampPaint);
+    const diffuser = new THREE.Mesh(new THREE.SphereGeometry(.17,16,10),bulbPaint);
+    diffuser.position.set(x,3.53,-3.15);
+    room.add(diffuser);
+    const lamp = new THREE.PointLight('#ffc185',13,9,2);
+    lamp.position.set(x,3.41,-3.15);
+    room.add(lamp);
+  }
+
+  const tableTop = box(room, 6.35, .205, 5.0, 0, -.289, 0, materials.wood);
   tableTop.name = 'Werkblad';
   box(room, 5.72, .20, 4.35, 0, -.48, 0, materials.walnut);
   for (const x of [-2.57, 2.57]) {
     for (const z of [-1.9, 1.9]) box(room, .28, 2.16, .28, x, -1.55, z, materials.wood);
   }
-  box(room, 1.05, .018, 1.32, 2.15, -.17, 1.17, materials.linen).rotation.y = -.13;
-  for (let i = 0; i < 6; i++) {
-    box(room, .87, .003, .014, 2.16, -.158, .75 + i * .15, materials.cream).rotation.y = -.13;
+  box(room, 1.05, .018, 1.32, 2.58, -.17, 1.65, materials.linen).rotation.y = -.13;
+  const textile = [materials.cream, fern, materials.cream, materials.clay, materials.cream, fern];
+  for (let i = 0; i < textile.length; i++) {
+    box(room, .87, .003, i % 2 ? .052 : .017, 2.59, -.158, 1.21 + i * .15, textile[i]).rotation.y = -.13;
   }
-  bowl(room, 2.13, -.158, 1.05, .77);
-  bowl(room, -2.15, -.184, -.77, .87, materials.clay);
-  canister(room, -2.18, -.184, .49, .85, materials.flour);
-  const board = box(room, 1.04, .049, .46, -2.03, -.16, 1.26, materials.walnut);
+  bowl(room, 2.60, -.158, 1.68, .71);
+  bowl(room, -2.57, -.184, -1.32, .78, materials.clay);
+  canister(room, -2.64, -.184, .53, .78, materials.flour);
+  const board = box(room, 1.04, .049, .46, -2.55, -.16, 1.53, materials.walnut);
   board.rotation.y = -.26;
   for (const offset of [0, .21, .42]) {
-    const spoon = box(room, .62, .035, .043, -2.15 + offset * .57, -.12, 1.19 + offset, materials.brass);
+    const spoon = box(room, .62, .035, .043, -2.67 + offset * .57, -.12, 1.46 + offset, materials.brass);
     spoon.rotation.y = -.36;
   }
   const packet = box(room, .41, .61, .10, 2.13, .12, -.77, materials.cream);

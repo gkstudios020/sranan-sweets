@@ -162,3 +162,45 @@
 .steam-setting[hidden],.cake-layout.simple .steam-setting { display: none; }
 .steam-setting input { accent-color: var(--brick); padding: 0; min-height: 27px; }
 .steam-setting output { text-align: right; font-variant-numeric: tabular-nums; }
+
+#visual-size { margin: .15rem 0 0; font-size: .73rem; font-weight: 720; color: var(--brick); }
+.cake-silhouette { transform: scale(var(--cake-scale, 1)); transition: transform .35s ease; }
+.recipe-label { display: flex; align-items: center; gap: .45rem; }
+.choice-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 1.85rem;
+  height: 1.85rem;
+  position: relative;
+  color: #854d3c;
+  border-radius: .45rem;
+  background: #f4e3d3;
+}
+.choice-icon::before, .choice-icon::after { content: ''; display: block; position: absolute; }
+.choice-icon[data-icon=base]::before { width: .9rem; height: .46rem; border: 2px solid currentColor; border-radius: 0 0 65% 65%; top: .82rem; }
+.choice-icon[data-icon=base]::after { width: .7rem; height: 2px; background: currentColor; transform: rotate(-48deg); top: .67rem; left: .65rem; }
+.choice-icon[data-value=glutenfree] { color: #3f6149; background: #e8ecdf; }
+.choice-icon[data-icon=style]::before { width: .94rem; height: .61rem; border-radius: 45% 45% 24% 24%; border: 1px solid #a3694b; background: #e4ad65; }
+.choice-icon[data-value=brown]::before { background: #a5684a; border-color: #825139; }
+.choice-icon[data-value=rainbow]::before { background: linear-gradient(#d68b9a 33%,#dda950 33% 66%,#77916b 66%); }
+.choice-icon[data-icon=flavour]::before { width: .55rem; height: .66rem; border-radius: .24rem .24rem .13rem .13rem; border: 2px solid currentColor; top: .64rem; background: #edccad; }
+.choice-icon[data-icon=flavour]::after { width: .27rem; height: .22rem; border: 1px solid currentColor; border-bottom: 0; top: .44rem; }
+.choice-icon[data-value=cinnamon]::before, .choice-icon[data-value=both]::before { width: .72rem; height: .42rem; top: .7rem; border-radius: .13rem; transform: rotate(-36deg); background: repeating-linear-gradient(#a56a45 0 2px,#e6b486 2px 3px); }
+.choice-icon[data-value=cinnamon]::after, .choice-icon[data-value=both]::after { display: none; }
+.choice-icon[data-icon=filling]::before { width: .38rem; height: .36rem; border-radius: 55% 40%; background: #b38373; box-shadow: .24rem .18rem #bd8f80, -.18rem .22rem #aa7669; transform: translateY(-.1rem); }
+.choice-icon[data-value=raisins]::before { background: #75463d; box-shadow: .24rem .18rem #8e5446, -.18rem .22rem #50312d; }
+.choice-icon[data-icon=icing]::before { width: .67rem; height: .67rem; border-radius: 70% 70% 70% 0; transform: rotate(135deg) translate(.05rem); background: #fff3dc; border: 1px solid #a77764; }
+.choice-icon[data-value=rose]::before { background: #de99a5; }
+.choice-icon[data-icon=topping]::before { width: .77rem; height: .73rem; background: radial-gradient(circle at 20% 30%,#974e45 0 13%,transparent 15%),radial-gradient(circle at 72% 20%,#c18a48 0 13%,transparent 15%),radial-gradient(circle at 43% 79%,#5f8061 0 15%,transparent 17%),radial-gradient(circle at 88% 65%,#a26b85 0 13%,transparent 15%); }
+.choice-icon[data-value=nuts]::before { width: .68rem; height: .6rem; border-radius: 65% 40% 55% 38%; background: #b98352; box-shadow: inset .14rem -.13rem #8f593c; transform: rotate(-25deg); }
+.choice-icon[data-value=coconut]::before { background: repeating-linear-gradient(40deg,#fbf2da 1px 3px,transparent 4px 6px); border-radius: 3px; }
+.choice-icon[data-icon=size]::before { width: var(--icon-size,.68rem); height: var(--icon-size,.68rem); border: 2px solid currentColor; border-radius: 50%; }
+.choice-icon[data-icon=size]::after { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 1px dotted currentColor; opacity: .5; }
+.choice-icon[data-value=small] { --icon-size: .43rem; }
+.choice-icon[data-value=large] { --icon-size: .85rem; }
+.choice-icon[data-value=extraLarge] { --icon-size: .99rem; }
+@media (prefers-reduced-motion: reduce) {
+  .cake-silhouette { transition: none; }
+}
+.choice-icon[data-value=bojo]::before { border-radius: .14rem; height: .47rem; background: linear-gradient(#a3683e 0 34%,#f0c283 36% 100%); }
+.cake-stage[data-style=bojo] .cake-silhouette { height: 19%; border-radius: 12% / 25%; background: linear-gradient(#ad6a3d 0 32%,#edbb75 34%,#de9d57); }

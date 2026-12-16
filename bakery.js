@@ -39,7 +39,11 @@ const sizes = [{ name: 'Standaard', extra: 0 }, { name: 'Groot', extra: 800 }];
 const statuses = ['Betaald · nieuw', 'In voorbereiding', 'Klaar voor afhalen', 'Afgerond', 'Geannuleerd'];
 const times = ['11:00–12:00', '14:00–15:00'];
 const units = rows => rows.reduce((total, row) => total + row.quantity, 0);
-const format = row => sizes[row.size].name;
+function orderSize(row) {
+  if (!row.recipe || typeof row.size === 'number') return sizes[row.size];
+  return customSize(row.size);
+}
+const format = row => orderSize(row).name;
 
 function availability(state, quantity) {
   if (state.settings.paused || quantity < 1) return [];
@@ -56,7 +60,7 @@ function cartRows(state) {
     const recipe = line.id === customCake.id && line.recipe ? cakeRecipe(line.recipe) : null;
     const product = recipe ? { ...customCake, active: true } : state.products.find(entry => entry.id === line.id);
     return product?.active ? [{
-      ...line, name: product.name, price: product.price + sizes[line.size].extra
+      ...line, name: product.name, price: product.price + orderSize(line).extra
     }] : [];
   });
 }
@@ -558,7 +562,7 @@ function initCakeForm() {
   const form = $('cake-builder');
   const message = $('cake-message');
   const updatePrice = () => {
-    const size = sizes[Number(form.elements.size.value)];
+    const size = customSize(form.elements.size.value);
     const quantity = Number(form.elements.quantity.value);
     $('cake-price').textContent = money((customCake.price + size.extra) * (quantity >= 1 ? quantity : 1));
   };
@@ -576,7 +580,7 @@ function initCakeForm() {
     try {
       await withOrderLock(() => {
         const state = read();
-        const line = { id: customCake.id, size: Number(values.size), quantity: Number(values.quantity), recipe };
+        const line = { id: customCake.id, size: values.size, quantity: Number(values.quantity), recipe };
         if (!addCartLine(state, line)) {
           message.textContent = 'Kies maximaal 20 stuks van deze samenstelling.';
           return;

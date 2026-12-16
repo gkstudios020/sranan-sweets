@@ -1,5 +1,5 @@
-import { createKitchen } from './kitchen-scene.js';
-import { createCakeModel } from './cake-model.js';
+import { createKitchen } from './kitchen-scene.js?v=bojo';
+import { createCakeModel } from './cake-model.js?v=bojo';
 import { createSteam } from './cake-steam.js';
 
 export function createKitchenViewer(THREE, mount, settings) {
@@ -16,8 +16,8 @@ export function createKitchenViewer(THREE, mount, settings) {
   const target = new THREE.Vector3(0, .48, 0);
   scene.add(createKitchen(THREE));
 
-  scene.add(new THREE.HemisphereLight('#fff8e9', '#86614e', 1.65));
-  const key = new THREE.DirectionalLight('#fff0d6', 2.1);
+  scene.add(new THREE.HemisphereLight('#fff0da', '#875849', 1.52));
+  const key = new THREE.DirectionalLight('#ffe3b9', 2.05);
   key.position.set(-4, 6, 3);
   scene.add(key);
   const rim = new THREE.DirectionalLight('#ffd6bc', .87);
@@ -67,7 +67,9 @@ export function createKitchenViewer(THREE, mount, settings) {
   const steam = createSteam(THREE, platform);
   const defaultAzimuth = .48;
   const defaultElevation = .33;
-  const radius = 7.7;
+  let radius = 7.7;
+  let cakeScale = 1;
+  let frameSize = { scale: 1, distance: 7.7 };
   const revolution = Math.PI * 2;
   const filmDuration = 12000;
   let azimuth = defaultAzimuth;
@@ -129,6 +131,16 @@ export function createKitchenViewer(THREE, mount, settings) {
     const delta = Math.min(60, Math.max(14, now - (lastFrame || now)));
     lastFrame = now;
     const moving = cake.update(still ? Infinity : delta);
+    const easing = still ? 1 : 1 - Math.exp(-delta / 145);
+    const approach = (value, goal) => Math.abs(goal - value) < .002 ? goal : THREE.MathUtils.lerp(value, goal, easing);
+    cakeScale = approach(cakeScale, frameSize.scale);
+    radius = approach(radius, frameSize.distance);
+    target.y = .48 + (cakeScale - 1) * .44;
+    cake.setScale(cakeScale);
+    // Keep the platter under larger cake bases without shrinking it for Small.
+    const plateScale = 1 + Math.max(0, cakeScale - 1) * .80;
+    plate.scale.set(plateScale, 1, plateScale);
+    plateRing.scale.set(plateScale, plateScale, 1);
     const cakeHeight = cake.height();
     steam.update(now / 1000, cakeHeight ? steamLevel : 0, cakeHeight, still);
     setCamera();
@@ -144,7 +156,8 @@ export function createKitchenViewer(THREE, mount, settings) {
     } else {
       renderer.render(scene, camera);
     }
-    if (moving || film || (cakeHeight && steamLevel > 0 && !still)) frame = requestAnimationFrame(render);
+    const resizing = cakeScale !== frameSize.scale || radius !== frameSize.distance;
+    if (moving || resizing || film || (cakeHeight && steamLevel > 0 && !still)) frame = requestAnimationFrame(render);
   }
 
   function stopFilm(message = 'Filmmodus gestopt.') {
@@ -214,6 +227,7 @@ export function createKitchenViewer(THREE, mount, settings) {
   return {
     setRecipe(values) {
       cake.setRecipe(values);
+      frameSize = customSize(values.size);
       requestRender();
     },
     setVisible(value) {

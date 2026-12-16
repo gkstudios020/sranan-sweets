@@ -1,4 +1,4 @@
-import { createKitchenViewer } from './cake-viewer.js';
+import { createKitchenViewer } from './cake-viewer.js?v=bojo';
 
 const form = document.querySelector('#cake-builder');
 const stage = document.querySelector('#cake-stage');
@@ -22,6 +22,12 @@ function selections() {
   visualName.textContent = values.style
     ? form.elements.style.selectedOptions[0].textContent
     : 'Jouw cake';
+  document.querySelectorAll('[data-icon]').forEach(icon => {
+    icon.dataset.value = values[icon.dataset.icon];
+  });
+  const size = customSize(values.size);
+  document.querySelector('#visual-size').textContent = size.name;
+  stage.style.setProperty('--cake-scale', size.scale);
   stage.dataset.style = values.style;
   stage.dataset.icing = values.icing;
   stage.dataset.topping = values.topping;

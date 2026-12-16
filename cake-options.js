@@ -5,9 +5,22 @@ const customCake = {
   name: 'Zelf samengestelde cake',
   price: 2400
 };
+const customCakeSizes = {
+  small: { name: 'Small', extra: -400, scale: .80, distance: 7.25 },
+  medium: { name: 'Medium', extra: 0, scale: 1, distance: 7.7 },
+  large: { name: 'Groot', extra: 800, scale: 1.22, distance: 8.15 },
+  extraLarge: { name: 'Extra groot', extra: 1600, scale: 1.45, distance: 8.7 }
+};
+
+function customSize(value) {
+  if (value === 1 || value === '1') return customCakeSizes.large;
+  if (value === 0 || value === '0') return customCakeSizes.medium;
+  return Object.hasOwn(customCakeSizes, value) ? customCakeSizes[value] : customCakeSizes.medium;
+}
+
 const cakeOptions = {
   base: { classic: 'Klassiek', glutenfree: 'Glutenvrij · concept' },
-  style: { yellow: 'Gele cake', brown: 'Bruine cake', rainbow: 'Regenboogcake' },
+  style: { yellow: 'Gele cake', brown: 'Bruine cake', rainbow: 'Regenboogcake', bojo: 'Surinaamse bojo' },
   flavour: { plain: 'Zonder extra smaak', cinnamon: 'Kaneel', rum: 'Rum', both: 'Kaneel en rum' },
   filling: { none: 'Zonder krenten', raisins: 'Krenten' },
   icing: { none: 'Zonder glazuur', vanilla: 'Crèmekleurig glazuur', rose: 'Roze glazuur' },

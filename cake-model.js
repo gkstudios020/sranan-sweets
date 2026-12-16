@@ -1,7 +1,8 @@
 const shapes = [
   { width: 1.26, depth: 1.26, height: .86, power: 1, flute: .035 },
   { width: 1.57, depth: .87, height: 1.08, power: .50, flute: .018 },
-  { width: 1.22, depth: 1.22, height: 1.25, power: .90, flute: .015 }
+  { width: 1.22, depth: 1.22, height: 1.25, power: .90, flute: .015 },
+  { width: 1.54, depth: 1.04, height: .58, power: .29, flute: .006 }
 ];
 const cakeProfile = [[.82, 0], [.96, .07], [1, .24], [1, .54], [.996, .72], [.99, .87], [.94, .98], [.84, 1], [.55, 1.014], [.25, 1.018], [.001, 1.02]];
 const glazeProfile = [[.997, .76], [1.01, .87], [1.005, .95], [.955, 1.005], [.84, 1.034], [.55, 1.051], [.25, 1.055], [.001, 1.058]];
@@ -14,37 +15,39 @@ const extraColors = {
 
 // Replace the placeholder here. The viewer only calls setRecipe and update.
 export function createCakeModel(THREE, platform) {
+  const product = new THREE.Group();
+  platform.add(product);
   const cakeMaterial = new THREE.MeshStandardMaterial({ color: '#fff0d9', roughness: .8 });
   const ghostMaterial = new THREE.MeshPhysicalMaterial({
     color: '#f5bc95', opacity: .31, transparent: true, roughness: .27,
     metalness: .06, side: THREE.DoubleSide, depthWrite: false
   });
   const cake = new THREE.Mesh(morphGeometry(THREE, cakeProfile), ghostMaterial);
-  platform.add(cake);
+  product.add(cake);
   const outline = new THREE.LineSegments(
     new THREE.WireframeGeometry(cake.geometry),
     new THREE.LineBasicMaterial({ color: '#a65b43', opacity: .12, transparent: true })
   );
   outline.renderOrder = 2;
-  platform.add(outline);
+  product.add(outline);
 
   const icing = new THREE.Mesh(
     morphGeometry(THREE, glazeProfile, true),
     new THREE.MeshStandardMaterial({ color: '#fff1db', roughness: .36, side: THREE.DoubleSide })
   );
-  platform.add(icing);
+  product.add(icing);
 
-  const decoration = makeDecorations(THREE, platform);
+  const decoration = makeDecorations(THREE, product);
   const textures = new Map();
   let selected = {};
   let chosenShape = 0;
-  let transition = { from: [0,0], elapsed: 720 };
+  let transition = { from: cake.morphTargetInfluences.slice(), elapsed: 720 };
   let cakeVisible = false;
 
   return {
     setRecipe(values) {
       selected = values;
-      const shape = { brown: 1, rainbow: 2 }[values.style] ?? 0;
+      const shape = { brown: 1, rainbow: 2, bojo: 3 }[values.style] ?? 0;
       if (shape !== chosenShape) {
         transition = { from: cake.morphTargetInfluences.slice(), elapsed: 0 };
         chosenShape = shape;
@@ -80,11 +83,14 @@ export function createCakeModel(THREE, platform) {
       decoration.update(selected, cake.morphTargetInfluences);
       return time < 1;
     },
+    setScale(value) {
+      product.scale.setScalar(value);
+    },
     height() {
       if (!cakeVisible) return 0;
-      const [brown,rainbow] = cake.morphTargetInfluences;
-      return shapes[0].height + brown * (shapes[1].height - shapes[0].height)
-        + rainbow * (shapes[2].height - shapes[0].height);
+      const height = cake.morphTargetInfluences.reduce((value, influence, index) =>
+        value + influence * (shapes[index + 1].height - shapes[0].height), shapes[0].height);
+      return product.scale.y * height;
     }
   };
 }
@@ -146,7 +152,9 @@ function crumbTexture(THREE, recipe) {
   albedo.height = bump.height = 256;
   const paint = albedo.getContext('2d');
   const relief = bump.getContext('2d');
-  const palette = recipe.style === 'rainbow'
+  const palette = recipe.style === 'bojo'
+    ? ['#a46238', '#cd8c46', '#edbd76', '#e9b46b', '#a76a3d']
+    : recipe.style === 'rainbow'
     ? ['#e199bd', '#e9b55f', '#df8068', '#9eb17b', '#a885ba']
     : recipe.style === 'brown'
       ? ['#a96940', '#bf7d4a', '#ad683f', '#9c5730', '#814623']

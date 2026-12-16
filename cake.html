@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Stel je cake samen · Sranan Sweets</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="cake.css">
-  <script src="cake-options.js" defer></script>
-  <script src="bakery.js?v=keukenfilm" defer></script>
+  <link rel="stylesheet" href="style.css?v=bojo">
+  <link rel="stylesheet" href="cake.css?v=bojo">
+  <script src="cake-options.js?v=bojo" defer></script>
+  <script src="bakery.js?v=bojo" defer></script>
   <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-  <script type="module" src="cake-builder.js"></script>
+  <script type="module" src="cake-builder.js?v=bojo"></script>
 </head>
 <body class="cake-page">
 <a class="skip" href="#main">Naar inhoud</a>
@@ -24,7 +24,7 @@
   <div class="cake-layout" id="cake-layout">
     <section class="cake-visual" aria-labelledby="visual-title">
       <div class="cake-stage" id="cake-stage">
-        <div class="cake-stage-heading"><p class="eyebrow" id="visual-title">In de bakkerijkeuken</p><p id="visual-name">Jouw cake</p></div>
+        <div class="cake-stage-heading"><p class="eyebrow" id="visual-title">In de bakkerijkeuken</p><p id="visual-name">Jouw cake</p><p id="visual-size">Medium</p></div>
         <div id="cake-canvas" class="cake-canvas" role="group" aria-label="3D-keuken met cake" aria-describedby="preview-caption"></div>
         <div class="cake-placeholder" aria-hidden="true"><div class="cake-silhouette"></div></div>
         <div class="stage-controls">
@@ -49,29 +49,29 @@
         <fieldset>
           <legend>1. Kies je cake</legend>
           <div class="recipe-fields">
-            <label>Beslag<select name="base" required><option value="">Maak een keuze</option><option value="classic">Klassiek</option><option value="glutenfree">Glutenvrij · concept</option></select></label>
-            <label>Soort cake<select name="style" required><option value="">Maak een keuze</option><option value="yellow">Gele cake</option><option value="brown">Bruine cake</option><option value="rainbow">Regenboogcake</option></select></label>
+            <label><span class="recipe-label"><span class="choice-icon" data-icon="base" data-value="" aria-hidden="true"></span>Beslag</span><select name="base" required><option value="">Maak een keuze</option><option value="classic">Klassiek</option><option value="glutenfree">Glutenvrij · concept</option></select></label>
+            <label><span class="recipe-label"><span class="choice-icon" data-icon="style" data-value="" aria-hidden="true"></span>Soort cake</span><select name="style" required><option value="">Maak een keuze</option><option value="yellow">Gele cake</option><option value="brown">Bruine cake</option><option value="rainbow">Regenboogcake</option><option value="bojo">Surinaamse bojo</option></select></label>
           </div>
           <p class="note">Glutenvrij en de overige combinaties zijn conceptopties. Voor verkoop bevestigt de bakkerij recepten en allergenen.</p>
         </fieldset>
         <fieldset>
           <legend>2. Geef hem smaak</legend>
           <div class="recipe-fields">
-            <label>Extra smaak<select name="flavour"><option value="plain">Zonder extra smaak</option><option value="cinnamon">Kaneel</option><option value="rum">Rum</option><option value="both">Kaneel en rum</option></select></label>
-            <label>Vulling<select name="filling"><option value="none">Zonder krenten</option><option value="raisins">Krenten</option></select></label>
+            <label><span class="recipe-label"><span class="choice-icon" data-icon="flavour" data-value="plain" aria-hidden="true"></span>Extra smaak</span><select name="flavour"><option value="plain">Zonder extra smaak</option><option value="cinnamon">Kaneel</option><option value="rum">Rum</option><option value="both">Kaneel en rum</option></select></label>
+            <label><span class="recipe-label"><span class="choice-icon" data-icon="filling" data-value="none" aria-hidden="true"></span>Vulling</span><select name="filling"><option value="none">Zonder krenten</option><option value="raisins">Krenten</option></select></label>
           </div>
         </fieldset>
         <fieldset>
           <legend>3. Werk hem af</legend>
           <div class="recipe-fields">
-            <label>Glazuur<select name="icing"><option value="none">Zonder glazuur</option><option value="vanilla">Crèmekleurig glazuur</option><option value="rose">Roze glazuur</option></select></label>
-            <label>Topping<select name="topping"><option value="none">Zonder topping</option><option value="sprinkles">Spikkels</option><option value="nuts">Noten</option><option value="coconut">Kokosschaafsel</option></select></label>
+            <label><span class="recipe-label"><span class="choice-icon" data-icon="icing" data-value="none" aria-hidden="true"></span>Glazuur</span><select name="icing"><option value="none">Zonder glazuur</option><option value="vanilla">Crèmekleurig glazuur</option><option value="rose">Roze glazuur</option></select></label>
+            <label><span class="recipe-label"><span class="choice-icon" data-icon="topping" data-value="none" aria-hidden="true"></span>Topping</span><select name="topping"><option value="none">Zonder topping</option><option value="sprinkles">Spikkels</option><option value="nuts">Noten</option><option value="coconut">Kokosschaafsel</option></select></label>
           </div>
         </fieldset>
         <fieldset class="cake-size">
           <legend>Formaat en aantal</legend>
           <div class="recipe-fields">
-            <label>Formaat<select name="size"><option value="0">Standaard</option><option value="1">Groot</option></select></label>
+            <label><span class="recipe-label"><span class="choice-icon" data-icon="size" data-value="medium" aria-hidden="true"></span>Formaat</span><select name="size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Groot</option><option value="extraLarge">Extra groot</option></select></label>
             <label>Aantal<input name="quantity" type="number" min="1" max="20" value="1" required></label>
           </div>
         </fieldset>
