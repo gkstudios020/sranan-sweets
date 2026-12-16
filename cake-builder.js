@@ -1,4 +1,4 @@
-import { createKitchenViewer } from './cake-viewer.js?v=assortiment';
+import { createKitchenViewer } from './cake-viewer.js?v=maker';
 
 const form = document.querySelector('#cake-builder');
 const stage = document.querySelector('#cake-stage');

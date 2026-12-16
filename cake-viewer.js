@@ -1,7 +1,8 @@
-import { createKitchen } from './kitchen-scene.js?v=tafel';
-import { createCakeModel } from './cake-model.js?v=assortiment';
+import { createKitchen } from './kitchen-scene.js?v=maker';
+import { createCakeModel } from './cake-model.js?v=maker';
 import { createSteam } from './cake-steam.js';
 import { createCakeLayout } from './cake-layout.js';
+import { pointCount } from './cake-sculpt.js';
 import { createAtmosphere } from './kitchen-atmosphere.js';
 
 export function createKitchenViewer(THREE, mount, settings) {
@@ -16,7 +17,8 @@ export function createKitchenViewer(THREE, mount, settings) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 45);
   const target = new THREE.Vector3(0, .48, 0);
-  const kitchen = createKitchen(THREE);
+  const play = settings.sculpt;
+  const kitchen = createKitchen(THREE, { play: Boolean(play) });
   scene.add(kitchen);
   const atmosphere = createAtmosphere(THREE, renderer, scene, kitchen.userData.shell);
   const platform = new THREE.Group();
@@ -56,15 +58,15 @@ export function createKitchenViewer(THREE, mount, settings) {
   scene.add(shadow);
 
   const master = new THREE.Group();
-  const cake = createCakeModel(THREE, master);
+  const cake = createCakeModel(THREE, master, { sculpt: Boolean(play) });
   const cakes = cake.createBatch(platform, limit);
   const transforms = layout.items.map(() => new THREE.Matrix4());
   const transform = new THREE.Object3D();
   const steamAnchor = new THREE.Group();
   platform.add(steamAnchor);
   const steam = createSteam(THREE, steamAnchor);
-  const defaultAzimuth = .48;
-  const defaultElevation = .33;
+  const defaultAzimuth = play ? .18 : .48;
+  const defaultElevation = play ? .25 : .33;
   let radius = 7.7;
   let cakeScale = 1;
   let centerX = 0;
@@ -150,13 +152,13 @@ export function createKitchenViewer(THREE, mount, settings) {
     spanZ = approach(spanZ, arrangement.spanZ);
     overview = approach(overview, goalOverview);
 
-    const servingRadius = 1.88 * Math.max(cakeScale, cakeScale ** .85);
+    const servingRadius = (play ? 2.45 : 1.88) * Math.max(cakeScale, cakeScale ** .85);
     const platterScale = servingRadius / 1.88;
     const cell = servingRadius * 2 + .49;
     const tableWidth = Math.max(6.35, spanX * cell + servingRadius * 2 + 3.32);
     const tableDepth = Math.max(5, spanZ * cell + servingRadius * 2 + 1.22);
     const distance = arrangement.count === 1 && spanX === 0 && spanZ === 0
-      ? frameSize.distance
+      ? frameSize.distance + (play ? .5 : 0)
       : Math.max(frameSize.distance, Math.hypot(spanX * cell / 2 + servingRadius, spanZ * cell / 2 + servingRadius)
         / Math.sin(Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(camera.aspect, 1))) * 1.08);
     radius = approach(radius, distance);
@@ -231,22 +233,62 @@ export function createKitchenViewer(THREE, mount, settings) {
     requestRender();
   }
 
+  const screenPoint = new THREE.Vector3();
+  function sculptHandle(x, y, bounds) {
+    const level = Math.min(1.05, cake.height() * .63);
+    function project(px, py, pz) {
+      screenPoint.set(px, py, pz).project(camera);
+      return {
+        x: bounds.left + (screenPoint.x + 1) * bounds.width / 2,
+        y: bounds.top + (1 - screenPoint.y) * bounds.height / 2
+      };
+    }
+    const center = project(0, level, 0);
+    const scale = Math.min(bounds.width, bounds.height);
+    if (Math.hypot((x - center.x), (y - center.y) * 1.25) > scale * .40) return null;
+    let best;
+    for (let index = 0; index < pointCount; index++) {
+      const angle = index * revolution / pointCount;
+      const facing = Math.sin(azimuth) * Math.cos(angle) + Math.cos(azimuth) * Math.sin(angle);
+      if (facing < -.22) continue;
+      const side = project(Math.cos(angle) * 1.28, level, Math.sin(angle) * 1.28);
+      const distance = Math.hypot(x - side.x, (y - side.y) * .5);
+      if (!best || distance < best.distance) {
+        const outward = side.x < center.x ? -1 : 1;
+        best = { index, distance, outward, scale };
+      }
+    }
+    return best;
+  }
+
   const canvas = renderer.domElement;
   canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     if (event.pointerType === 'mouse') mount.focus({ preventScroll: true });
-    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    const handle = play?.enabled() ? sculptHandle(event.clientX, event.clientY, canvas.getBoundingClientRect()) : null;
+    if (play?.enabled() && !handle) return;
+    if (handle) {
+      stopFilm();
+      play.start(handle.index);
+    }
+    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, handle };
     canvas.setPointerCapture(event.pointerId);
     mount.classList.add('grabbing');
   });
   canvas.addEventListener('pointermove', event => {
     if (event.pointerId !== pointer?.id) return;
-    orbit((pointer.x - event.clientX) * .009, (event.clientY - pointer.y) * .007);
-    pointer.x = event.clientX;
-    pointer.y = event.clientY;
+    if (pointer.handle) {
+      const { outward, scale } = pointer.handle;
+      play.move((event.clientX - pointer.x) * outward * 3.2 / scale, (pointer.y - event.clientY) * 2.2 / scale);
+    } else {
+      orbit((pointer.x - event.clientX) * .009, (event.clientY - pointer.y) * .007);
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+    }
   });
   canvas.addEventListener('lostpointercapture', event => {
     if (event.pointerId !== pointer?.id) return;
+    if (pointer.handle) play.end();
     pointer = undefined;
     mount.classList.remove('grabbing');
   });
@@ -287,6 +329,15 @@ export function createKitchenViewer(THREE, mount, settings) {
       frameSize = customSize(values.size);
       sceneDirty = true;
       requestRender();
+    },
+    setSculpt(value) {
+      cake.setSculpt(value);
+      sceneDirty = true;
+      requestRender();
+    },
+    captureFrame() {
+      renderer.render(scene, camera);
+      return canvas;
     },
     setQuantity(value) {
       const quantity = Math.min(limit, Math.max(1, Math.trunc(value)));

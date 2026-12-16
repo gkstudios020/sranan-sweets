@@ -1,4 +1,4 @@
-export function createKitchen(THREE) {
+export function createKitchen(THREE, { play = false } = {}) {
   const room = new THREE.Group();
   room.name = 'Keuken · vervangbare omgeving';
   const shell = new THREE.Group();
@@ -208,7 +208,38 @@ export function createKitchen(THREE) {
     print.position.set(x,y,.207);
     parent.add(print);
   }
-  wallPrint(back, -6.25, 1.63);
+  if (play) {
+    const art = document.createElement('canvas');
+    art.width = 720;
+    art.height = 380;
+    const brush = art.getContext('2d');
+    brush.fillStyle = '#fff0d9';
+    brush.fillRect(0, 0, 720, 380);
+    brush.strokeStyle = '#d5a076';
+    brush.lineWidth = 5;
+    brush.strokeRect(21, 21, 678, 338);
+    brush.textAlign = 'center';
+    brush.fillStyle = '#78463e';
+    brush.font = 'bold 84px Georgia';
+    brush.fillText('Sranan Sweets', 360, 190);
+    brush.fillStyle = '#986654';
+    brush.font = 'italic 40px Georgia';
+    brush.fillText('De smaak van thuis', 360, 263);
+    const logo = new Image();
+    const texture = new THREE.CanvasTexture(art);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    logo.onload = () => {
+      brush.drawImage(logo, 328, 43, 64, 64);
+      texture.needsUpdate = true;
+    };
+    logo.src = document.querySelector('link[rel="icon"]')?.href ?? '';
+    const print = new THREE.MeshBasicMaterial({ map: texture });
+    for (const [wall, x, y] of [[back, .98, 2.10], [front, -3.72, 1.65]]) {
+      box(wall, 2.59, 1.43, .14, x, y, .28, materials.walnut);
+      box(wall, 2.39, 1.25, .055, x, y, .38, print);
+    }
+  }
+    wallPrint(back, -6.25, 1.63);
   wallPrint(front, -3.2, 1.46);
 
   const lampPaint = surface('#b96a46',.54);

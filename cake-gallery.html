@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mijn cakegalerij · Sranan Sweets</title>
+  <meta name="robots" content="noindex,follow">
+  <meta name="description" content="Bekijk je opgeslagen fantasiecakes en open of deel je ontwerp opnieuw.">
+  <meta property="og:title" content="Mijn cakegalerij · Sranan Sweets">
+  <meta property="og:description" content="Bekijk je opgeslagen fantasiecakes en open of deel je ontwerp opnieuw.">
+  <meta property="og:image" content="https://gkstudios020.github.io/sranan-sweets/warme-keuken.webp">
+  <link rel="icon" type="image/svg+xml" href="sranan-sweets.svg">
+  <link rel="stylesheet" href="style.css?v=winkel">
+  <link rel="stylesheet" href="site-palette.css?v=thema">
+  <link rel="stylesheet" href="cake-play.css">
+  <script src="cake-options.js?v=assortiment" defer></script>
+  <script src="bakery.js?v=assortiment" defer></script>
+  <script src="site-palette.js?v=thema" defer></script>
+  <script type="module" src="cake-gallery.js"></script>
+</head>
+<body class="play-page">
+<a class="skip" href="#main">Naar inhoud</a>
+<div class="notice">Surinaams gebak · Stel je eigen cake samen op bestelling</div>
+<header class="shop-header">
+  <a class="brand" href="index.html"><img src="sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
+  <nav aria-label="Hoofdnavigatie">
+    <a href="index.html#winkel">De winkel</a>
+    <a href="cake.html">Maak je eigen cake</a>
+    <a href="cake-maker.html" aria-current="page">Cake Maker</a>
+    <a href="index.html#verhaal">Ons verhaal</a>
+  </nav>
+  <button id="bag" type="button">Mandje <span id="count">0</span></button>
+</header>
+<main id="main" class="play-main">
+  <div class="play-intro">
+    <div><p class="play-tag">Speelkeuken</p><h1>Mijn cakegalerij</h1><p>Hier staan de fantasiecakes die je in deze browser hebt opgeslagen.</p></div>
+    <a class="button" href="cake-maker.html">Maak een nieuwe cake ↗</a>
+  </div>
+  <div class="play-gallery" id="creation-list"></div>
+  <p id="gallery-status" role="status"></p>
+</main>
+<footer class="play-footer"><a href="index.html">Sranan Sweets · De smaak van thuis</a><a href="cake.html">Een echte cake bestellen</a></footer>
+<dialog id="cart" aria-label="Winkelmandje"></dialog>
+</body>
+</html>

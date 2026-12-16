@@ -1,4 +1,5 @@
 import { createCrumbBlend, createGlazeMotion } from './cake-animation.js?v=assortiment';
+import { addSculptToMaterial, cleanSculpt, sculptPoint } from './cake-sculpt.js';
 import { candleSlots, createCandleMotion } from './cake-candles.js';
 
 const styles = {
@@ -34,7 +35,7 @@ export const extraColors = {
 };
 
 // Replace the placeholder here. The viewer only calls setRecipe and update.
-export function createCakeModel(THREE, platform) {
+export function createCakeModel(THREE, platform, { sculpt = false } = {}) {
   const product = new THREE.Group();
   platform.add(product);
   const animated = new THREE.Group();
@@ -64,6 +65,16 @@ export function createCakeModel(THREE, platform) {
   const candles = createCandleMotion(THREE, animated);
   const crumbBlend = createCrumbBlend(THREE, cakeMaterial);
   const effects = [...decoration.meshes, glazeMotion.drops, ...candles.meshes];
+  let shapeEdit = sculpt ? cleanSculpt() : null;
+  const updateSculpt = sculpt ? [
+    addSculptToMaterial(cakeMaterial, shapeEdit), addSculptToMaterial(icing.material, shapeEdit)
+  ] : [];
+  const sculptPosition = new THREE.Vector3();
+  if (sculpt) {
+    // Deformation changes the rendered bounds without rebuilding the morph geometry.
+    cake.frustumCulled = false;
+    icing.frustumCulled = false;
+  }
   const textures = new Map();
   let selected = {};
   let chosenShape = 0;
@@ -114,6 +125,10 @@ export function createCakeModel(THREE, platform) {
           garnish.count = transforms.length * source.count;
           for (let index = 0; index < source.count; index++) {
             source.getMatrixAt(index, piece);
+            if (shapeEdit) {
+              sculptPosition.setFromMatrixPosition(piece);
+              piece.setPosition(sculptPoint(sculptPosition, shapeEdit));
+            }
             transforms.forEach((_, cakeIndex) => {
               matrix.multiplyMatrices(poses[cakeIndex], piece);
               garnish.setMatrixAt(cakeIndex * source.count + index, matrix);
@@ -135,6 +150,11 @@ export function createCakeModel(THREE, platform) {
 
   return {
     createBatch,
+    setSculpt(value) {
+      if (!sculpt) return;
+      shapeEdit = cleanSculpt(value);
+      updateSculpt.forEach(apply => apply(shapeEdit));
+    },
     setRecipe(values) {
       const ghost = !values.base || !values.style;
       if (['style', 'base', 'flavour', 'filling', 'size'].some(key => selected[key] !== values[key])) {
@@ -191,7 +211,7 @@ export function createCakeModel(THREE, platform) {
       if (!cakeVisible) return 0;
       const height = cake.morphTargetInfluences.reduce((value, influence, index) =>
         value + influence * (shapes[index + 1].height - shapes[0].height), shapes[0].height);
-      return product.scale.y * animated.scale.y * height;
+      return product.scale.y * animated.scale.y * height * (shapeEdit?.height ?? 1);
     }
   };
 }

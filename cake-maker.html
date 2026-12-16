@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cake Maker · Sranan Sweets</title>
+  <meta name="description" content="Kneed een fantasiecake in 3D, versier hem en deel je ontwerp. Een spel van Sranan Sweets.">
+  <meta property="og:title" content="Cake Maker · Sranan Sweets">
+  <meta property="og:description" content="Kneed een fantasiecake in 3D, versier hem en deel je ontwerp. Een spel van Sranan Sweets.">
+  <meta property="og:image" content="https://gkstudios020.github.io/sranan-sweets/warme-keuken.webp">
+  <link rel="icon" type="image/svg+xml" href="sranan-sweets.svg">
+  <link rel="stylesheet" href="style.css?v=winkel">
+  <link rel="stylesheet" href="site-palette.css?v=thema">
+  <link rel="stylesheet" href="cake-play.css">
+  <script src="cake-options.js?v=assortiment" defer></script>
+  <script src="bakery.js?v=assortiment" defer></script>
+  <script src="site-palette.js?v=thema" defer></script>
+  <script type="module" src="cake-play.js"></script>
+</head>
+<body class="play-page">
+<a class="skip" href="#main">Naar inhoud</a>
+<div class="notice">Surinaams gebak · Stel je eigen cake samen op bestelling</div>
+<header class="shop-header">
+  <a class="brand" href="index.html"><img src="sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
+  <nav aria-label="Hoofdnavigatie">
+    <a href="index.html#winkel">De winkel</a>
+    <a href="cake.html">Maak je eigen cake</a>
+    <a href="cake-maker.html" aria-current="page">Cake Maker</a>
+    <a href="index.html#verhaal">Ons verhaal</a>
+  </nav>
+  <button id="bag" type="button">Mandje <span id="count">0</span></button>
+</header>
+<main id="main" class="play-main">
+  <div class="play-intro">
+    <div><p class="play-tag">Speelkeuken</p><h1>Cake Maker</h1><p>Pak je cake vast, trek ’m uit vorm en maak er iets geks van. Je maakt hier een fantasiecake om te delen.</p></div>
+    <div class="play-links"><a href="cake-gallery.html">Mijn galerij ↗</a><a href="cake.html">Echte cake bestellen ↗</a></div>
+  </div>
+  <section id="received" class="received-cake" aria-label="Gedeelde cake" hidden>
+    <p id="received-credit"></p><a id="received-profile" target="_blank" rel="noopener noreferrer" hidden>Naar het makersprofiel ↗</a>
+    <button id="remix" type="button" class="play-tool">Maak je eigen versie</button>
+  </section>
+  <div class="play-layout">
+    <section class="play-preview" aria-label="3D speelkeuken">
+      <div id="play-stage" class="play-stage" role="group" aria-describedby="sculpt-help"><div id="play-canvas" class="play-canvas" tabindex="0" aria-label="Draaibare 3D-cake"></div><p id="play-fallback">De keuken wordt klaargezet…</p></div>
+      <div class="play-toolbar">
+        <div class="play-modes" role="group" aria-label="3D-bediening">
+          <button type="button" class="play-tool" id="shape-mode" aria-pressed="true">Vormen</button>
+          <button type="button" class="play-tool" id="orbit-mode" aria-pressed="false">Draaien</button>
+        </div>
+        <button type="button" class="play-tool" id="undo" disabled>Ongedaan maken</button>
+        <button type="button" class="play-tool" id="reset-shape">Herstel vorm</button>
+      </div>
+      <p class="play-help" id="sculpt-help">Sleep de zijkant uit of trek een stukje omhoog. Kies Draaien om de achterkant te bekijken.</p>
+    </section>
+    <div class="play-panel">
+      <section class="play-challenge" aria-labelledby="challenge-title">
+        <div><h2 id="challenge-title">Trek iets geks uit de oven</h2><p id="challenge-text"></p></div>
+        <button type="button" id="new-challenge" class="play-tool">Nieuwe opdracht</button>
+      </section>
+      <form id="play-controls">
+        <h2>Vorm &amp; versiering</h2>
+        <div class="play-options">
+          <label>Startvorm<select name="style"></select></label>
+          <label>Glazuur<select name="icing"></select></label>
+          <label>Topping<select name="topping"></select></label>
+          <label>Kaarsjes<select name="candles"></select></label>
+          <label>Vulling<select name="filling"></select></label>
+          <label class="play-height">Hoogte <output for="play-height" id="height-value">100%</output><input id="play-height" type="range" min="65" max="148" value="100"></label>
+        </div>
+        <label class="check"><input id="symmetry" type="checkbox"> Vorm beide kanten tegelijk</label>
+        <button type="button" id="surprise" class="play-tool">Verras me</button>
+      </form>
+      <section class="play-sign" aria-labelledby="sign-title">
+        <h2 id="sign-title">Geef je cake een naam</h2>
+        <div class="play-options" id="signature-fields">
+          <label>Cakenaam<input id="cake-title" maxlength="44" placeholder="Bv. De Wiebelberg"></label>
+          <label>Handtekening (bijnaam)<input id="cake-signature" maxlength="26" placeholder="Bv. Chef Spikkel" autocomplete="off"></label>
+        </div>
+        <details class="profile-editor" id="profile-editor"><summary>Openbaar makersprofiel toevoegen (voor volwassenen)</summary>
+          <label>Link naar je sociale profiel<input id="cake-profile" type="url" maxlength="200" placeholder="https://www.instagram.com/jouwnaam" autocomplete="off"></label>
+          <small>Gebruik een openbaar Instagram-, TikTok-, YouTube-, Threads- of X-profiel. Dit adres reist mee in de link die je deelt.</small>
+        </details>
+        <div class="play-actions">
+          <button id="save-cake" class="button" type="button">Bewaar in mijn galerij</button>
+          <button id="share-cake" class="button" type="button">Deel je cake ↗</button>
+        </div>
+        <p id="play-status" class="play-status" role="status"></p>
+      </section>
+    </div>
+  </div>
+</main>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog" class="dialog-head"><h3 id="share-title">Deel je fantasiecake</h3><button class="close" aria-label="Sluiten">×</button></form>
+  <p>Wie deze link opent, ziet jouw cake in 3D en kan er een eigen versie van maken bij Sranan Sweets.</p>
+  <label>Link naar je cake<input id="share-link" type="text" readonly></label>
+  <div class="play-actions">
+    <button type="button" id="copy-link" class="play-tool">Kopieer link</button>
+    <button type="button" id="native-share" class="button" hidden>Deel via apps</button>
+    <a id="share-whatsapp" class="play-tool" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+    <a id="share-x" class="play-tool" target="_blank" rel="noopener noreferrer">X ↗</a>
+    <button type="button" id="download-card" class="play-tool">Download cakefoto</button>
+  </div>
+  <p id="share-status" class="play-status" role="status"></p>
+</dialog>
+<footer class="play-footer"><a href="index.html">Sranan Sweets · De smaak van thuis</a><a href="cake.html">Een echte cake bestellen</a></footer>
+<dialog id="cart" aria-label="Winkelmandje"></dialog>
+</body>
+</html>

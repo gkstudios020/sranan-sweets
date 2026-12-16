@@ -1,5 +1,5 @@
 import { createKitchen } from './kitchen-scene.js?v=tafel';
-import { createCakeModel, extraColors } from './cake-model.js?v=assortiment';
+import { createCakeModel, extraColors } from './cake-model.js?v=maker';
 import { icingColors } from './cake-animation.js?v=assortiment';
 import { createSteam } from './cake-steam.js';
 
