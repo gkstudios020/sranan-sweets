@@ -2,16 +2,16 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
   <meta name="robots" content="noindex,nofollow">
   <title>Stel je cake samen · Sranan Sweets</title>
 <link rel="icon" type="image/svg+xml" href="sranan-sweets.svg">
   <link rel="stylesheet" href="style.css?v=winkel">
-  <link rel="stylesheet" href="cake.css?v=winkel">
+  <link rel="stylesheet" href="cake.css?v=preview">
   <script src="cake-options.js?v=tafel" defer></script>
   <script src="bakery.js?v=winkel" defer></script>
   <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-  <script type="module" src="cake-builder.js?v=tafel"></script>
+  <script type="module" src="cake-builder.js?v=preview"></script>
   <link rel="stylesheet" href="site-palette.css"><script src="site-palette.js" defer></script>
 </head>
 <body class="cake-page">
@@ -33,7 +33,7 @@
         <div class="cake-stage-heading"><p class="eyebrow" id="visual-title">In de bakkerijkeuken</p><p id="visual-name">Jouw cake</p><p id="visual-size">Medium · <span id="visual-count">1 cake</span></p></div>
         <div id="cake-canvas" class="cake-canvas" role="group" aria-label="3D-keuken met cake" aria-describedby="preview-caption"></div>
         <div class="cake-placeholder" aria-hidden="true"><div class="cake-silhouette"></div></div>
-        <div class="stage-controls">
+        <div class="stage-controls" id="stage-controls">
           <button type="button" class="stage-button" id="turn-cake" hidden>Draai <span aria-hidden="true">↻</span></button>
           <button type="button" class="stage-button" id="film-cake" aria-pressed="false" hidden>Film 360°</button>
           <button type="button" class="stage-button" id="depth-cake" aria-pressed="false" hidden>Scherptediepte</button>
@@ -41,62 +41,69 @@
         </div>
       </div>
       <button type="button" class="cake-switch" id="show-3d" hidden>Bekijk in 3D</button>
-      <label id="steam-setting" class="steam-setting" for="steam-amount" hidden>
-        <span>Stoom</span><input id="steam-amount" type="range" min="0" max="100" step="5" value="65"><output id="steam-value" for="steam-amount">65%</output>
-      </label>
-      <label id="kitchen-lighting" class="kitchen-lighting" for="kitchen-mood" hidden>
-        <span>Sfeer in de keuken</span>
-        <select id="kitchen-mood">
-          <option value="day">Daglicht</option><option value="evening">Avondlicht</option><option value="disco">Disco</option><option value="baby">Babyshower</option><option value="birthday">Verjaardag</option>
-        </select>
-      </label>
-      <p class="preview-caption" id="preview-caption">Sleep om rond de cake te kijken. Met een toetsenbord gebruik je de pijltjestoetsen.</p>
-      <p class="preview-caption scene-status" id="scene-status" role="status"></p>
+      <div id="preview-settings">
+        <label id="steam-setting" class="steam-setting" for="steam-amount" hidden>
+          <span>Stoom</span><input id="steam-amount" type="range" min="0" max="100" step="5" value="65"><output id="steam-value" for="steam-amount">65%</output>
+        </label>
+        <label id="kitchen-lighting" class="kitchen-lighting" for="kitchen-mood" hidden>
+          <span>Sfeer in de keuken</span>
+          <select id="kitchen-mood">
+            <option value="day">Daglicht</option><option value="evening">Avondlicht</option><option value="disco">Disco</option><option value="baby">Babyshower</option><option value="birthday">Verjaardag</option>
+          </select>
+        </label>
+        <p class="preview-caption" id="preview-caption">Sleep om rond de cake te kijken. Met een toetsenbord gebruik je de pijltjestoetsen.</p>
+        <p class="preview-caption scene-status" id="scene-status" role="status"></p>
+      </div>
     </section>
-    <section aria-labelledby="cake-title">
-      <p class="eyebrow">Surinaamse familiebakkerij</p>
-      <h1 id="cake-title">Stel je cake <em>samen.</em></h1>
-      <p class="cake-intro">Kies het beslag en de afwerking aan het werkblad. Je ziet je cake bij elke keuze veranderen.</p>
-      <form id="cake-builder">
-        <fieldset>
-          <legend>1. Kies je cake</legend>
-          <div class="recipe-fields">
-            <label><span class="recipe-label"><span class="choice-icon" data-icon="base" data-value="" aria-hidden="true"></span>Beslag</span><select name="base" required><option value="">Maak een keuze</option><option value="classic">Klassiek</option><option value="glutenfree">Glutenvrij · concept</option></select></label>
-            <label><span class="recipe-label"><span class="choice-icon" data-icon="style" data-value="" aria-hidden="true"></span>Soort cake</span><select name="style" required><option value="">Maak een keuze</option><option value="yellow">Gele cake</option><option value="brown">Bruine cake</option><option value="rainbow">Regenboogcake</option><option value="bojo">Surinaamse bojo</option></select></label>
+    <div class="cake-options-panel" id="cake-options-panel">
+      <section aria-labelledby="cake-title">
+        <p class="eyebrow">Surinaamse familiebakkerij</p>
+        <h1 id="cake-title">Stel je cake <em>samen.</em></h1>
+        <p class="cake-intro">Kies het beslag en de afwerking aan het werkblad. Je ziet je cake bij elke keuze veranderen.</p>
+        <details class="mobile-preview-options" id="mobile-preview-options" hidden>
+          <summary>3D-opties</summary>
+        </details>
+        <form id="cake-builder">
+          <fieldset>
+            <legend>1. Kies je cake</legend>
+            <div class="recipe-fields">
+              <label><span class="recipe-label"><span class="choice-icon" data-icon="base" data-value="" aria-hidden="true"></span>Beslag</span><select name="base" required><option value="">Maak een keuze</option><option value="classic">Klassiek</option><option value="glutenfree">Glutenvrij · concept</option></select></label>
+              <label><span class="recipe-label"><span class="choice-icon" data-icon="style" data-value="" aria-hidden="true"></span>Soort cake</span><select name="style" required><option value="">Maak een keuze</option><option value="yellow">Gele cake</option><option value="brown">Bruine cake</option><option value="rainbow">Regenboogcake</option><option value="bojo">Surinaamse bojo</option></select></label>
+            </div>
+            <p class="note">Glutenvrij en de overige combinaties zijn conceptopties. Voor verkoop bevestigt de bakkerij recepten en allergenen.</p>
+          </fieldset>
+          <fieldset>
+            <legend>2. Geef hem smaak</legend>
+            <div class="recipe-fields">
+              <label><span class="recipe-label"><span class="choice-icon" data-icon="flavour" data-value="plain" aria-hidden="true"></span>Extra smaak</span><select name="flavour"><option value="plain">Zonder extra smaak</option><option value="cinnamon">Kaneel</option><option value="rum">Rum</option><option value="both">Kaneel en rum</option></select></label>
+              <label><span class="recipe-label"><span class="choice-icon" data-icon="filling" data-value="none" aria-hidden="true"></span>Vulling</span><select name="filling"><option value="none">Zonder krenten</option><option value="raisins">Krenten</option></select></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>3. Werk hem af</legend>
+            <div class="recipe-fields">
+              <label><span class="recipe-label"><span class="choice-icon" data-icon="icing" data-value="none" aria-hidden="true"></span>Glazuur</span><select name="icing"><option value="none">Zonder glazuur</option><option value="vanilla">Crèmekleurig glazuur</option><option value="rose">Roze glazuur</option></select></label>
+              <label><span class="recipe-label"><span class="choice-icon" data-icon="topping" data-value="none" aria-hidden="true"></span>Topping</span><select name="topping"><option value="none">Zonder topping</option><option value="sprinkles">Spikkels</option><option value="nuts">Noten</option><option value="coconut">Kokosschaafsel</option></select></label>
+            </div>
+          </fieldset>
+          <fieldset class="cake-size">
+            <legend>Formaat en aantal</legend>
+            <div class="recipe-fields">
+              <label><span class="recipe-label"><span class="choice-icon" data-icon="size" data-value="medium" aria-hidden="true"></span>Formaat</span><select name="size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Groot</option><option value="extraLarge">Extra groot</option></select></label>
+              <label>Aantal<input name="quantity" type="number" min="1" max="20" value="1" required></label>
+            </div>
+          </fieldset>
+          <div class="cake-order">
+            <div><p class="eyebrow">Voorbeeldprijs</p><output id="cake-price">€ 24,00</output></div>
+            <button class="button">In mijn mandje <span aria-hidden="true">↗</span></button>
           </div>
-          <p class="note">Glutenvrij en de overige combinaties zijn conceptopties. Voor verkoop bevestigt de bakkerij recepten en allergenen.</p>
-        </fieldset>
-        <fieldset>
-          <legend>2. Geef hem smaak</legend>
-          <div class="recipe-fields">
-            <label><span class="recipe-label"><span class="choice-icon" data-icon="flavour" data-value="plain" aria-hidden="true"></span>Extra smaak</span><select name="flavour"><option value="plain">Zonder extra smaak</option><option value="cinnamon">Kaneel</option><option value="rum">Rum</option><option value="both">Kaneel en rum</option></select></label>
-            <label><span class="recipe-label"><span class="choice-icon" data-icon="filling" data-value="none" aria-hidden="true"></span>Vulling</span><select name="filling"><option value="none">Zonder krenten</option><option value="raisins">Krenten</option></select></label>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>3. Werk hem af</legend>
-          <div class="recipe-fields">
-            <label><span class="recipe-label"><span class="choice-icon" data-icon="icing" data-value="none" aria-hidden="true"></span>Glazuur</span><select name="icing"><option value="none">Zonder glazuur</option><option value="vanilla">Crèmekleurig glazuur</option><option value="rose">Roze glazuur</option></select></label>
-            <label><span class="recipe-label"><span class="choice-icon" data-icon="topping" data-value="none" aria-hidden="true"></span>Topping</span><select name="topping"><option value="none">Zonder topping</option><option value="sprinkles">Spikkels</option><option value="nuts">Noten</option><option value="coconut">Kokosschaafsel</option></select></label>
-          </div>
-        </fieldset>
-        <fieldset class="cake-size">
-          <legend>Formaat en aantal</legend>
-          <div class="recipe-fields">
-            <label><span class="recipe-label"><span class="choice-icon" data-icon="size" data-value="medium" aria-hidden="true"></span>Formaat</span><select name="size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Groot</option><option value="extraLarge">Extra groot</option></select></label>
-            <label>Aantal<input name="quantity" type="number" min="1" max="20" value="1" required></label>
-          </div>
-        </fieldset>
-        <div class="cake-order">
-          <div><p class="eyebrow">Voorbeeldprijs</p><output id="cake-price">€ 24,00</output></div>
-          <button class="button">In mijn mandje <span aria-hidden="true">↗</span></button>
-        </div>
-        <p id="cake-message" role="status"></p>
-      </form>
-    </section>
+          <p id="cake-message" role="status"></p>
+        </form>
+      </section>
+      <footer><span>Sranan Sweets</span><a href="index.html#winkel">Naar de winkel</a><a href="index.html#bestellen">Zo werkt de demo</a><a href="dashboard.html">Bakkerijdashboard ↗</a></footer>
+    </div>
   </div>
 </main>
-<footer><span>Sranan Sweets</span><a href="index.html#winkel">Naar de winkel</a><a href="index.html#bestellen">Zo werkt de demo</a><a href="dashboard.html">Bakkerijdashboard ↗</a></footer>
 <dialog id="cart" aria-label="Winkelmandje"></dialog>
 </body>
 </html>

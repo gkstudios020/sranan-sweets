@@ -15,8 +15,30 @@ const kitchenMood = document.querySelector('#kitchen-mood');
 const show3D = document.querySelector('#show-3d');
 const caption = document.querySelector('#preview-caption');
 const visualName = document.querySelector('#visual-name');
+const stageControls = document.querySelector('#stage-controls');
+const previewSettings = document.querySelector('#preview-settings');
+const mobileOptions = document.querySelector('#mobile-preview-options');
+const optionsPanel = document.querySelector('#cake-options-panel');
+const compactViewport = matchMedia('(max-width: 760px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let viewer;
+
+function arrangePreview() {
+  const compact = compactViewport.matches;
+  layout.classList.toggle('has-compact-preview', compact);
+  if (compact) {
+    mobileOptions.append(stageControls, previewSettings);
+    optionsPanel.tabIndex = 0;
+  } else {
+    stage.append(stageControls);
+    stage.closest('.cake-visual').append(previewSettings);
+    optionsPanel.removeAttribute('tabindex');
+  }
+  mobileOptions.hidden = !compact || layout.classList.contains('simple');
+}
+
+compactViewport.addEventListener('change', arrangePreview);
+arrangePreview();
 
 function selections() {
   const values = Object.fromEntries(new FormData(form));
@@ -40,8 +62,10 @@ function selections() {
 function setPreview(visible) {
   layout.classList.toggle('simple', !visible);
   show3D.hidden = visible;
+  mobileOptions.hidden = !visible || !compactViewport.matches;
   viewer?.setVisible(visible);
   if (!visible) show3D.focus();
+  else if (compactViewport.matches) mobileOptions.querySelector('summary').focus();
   else toggle.focus();
 }
 
