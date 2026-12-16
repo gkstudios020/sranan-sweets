@@ -2,6 +2,14 @@
 
 const artwork = document.querySelector('[data-parallax]');
 const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+const demoInfo = document.querySelector('#bestellen');
+if (demoInfo) {
+  function revealDemoInfo() {
+    if (location.hash === '#bestellen') demoInfo.open = true;
+  }
+  revealDemoInfo();
+  addEventListener('hashchange', revealDemoInfo);
+}
 let artFrame = 0;
 let artworkVisible = false;
 

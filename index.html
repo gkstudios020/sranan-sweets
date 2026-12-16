@@ -1,10 +1,19 @@
 <!doctype html>
 <html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Ontdek acht Surinaamse cakes bij Sranan Sweets, van keksi, viadu en bojo tot ananascake en pandanspekkoek. Probeer ook de 3D-cakebouwer."><link rel="canonical" href="https://gkstudios020.github.io/sranan-sweets/">
-<title>Sranan Sweets — Surinaamse familiebakkerij</title><link rel="stylesheet" href="style.css?v=pasvorm"><script src="cake-options.js?v=tafel" defer></script><script src="bakery.js?v=tafel" defer></script><script src="home-motion.js" defer></script>
+<title>Sranan Sweets — Surinaamse familiebakkerij</title>
+<link rel="icon" type="image/svg+xml" href="sranan-sweets.svg"><link rel="stylesheet" href="style.css?v=winkel"><script src="cake-options.js?v=tafel" defer></script><script src="bakery.js?v=winkel" defer></script><script src="home-motion.js?v=winkel" defer></script>
 <link rel="stylesheet" href="site-palette.css"><script src="site-palette.js" defer></script>
 <a class="skip" href="#main">Naar inhoud</a>
-<div class="notice">✦ &nbsp; Winkelprototype · gebruik fictieve gegevens</div>
-<header><a class="brand" href="index.html"><span>Sranan <i>Sweets</i></span></a><nav aria-label="Hoofdnavigatie"><a href="#winkel">De winkel</a><a href="cake.html">Maak je eigen cake</a><a href="#verhaal">Ons verhaal</a><a href="#bestellen">Zo bestel je</a></nav><button id="bag">Mandje <span id="count">0</span></button></header>
+<div class="notice">Surinaams gebak · Stel je eigen cake samen op bestelling</div>
+<header class="shop-header">
+  <a class="brand" href="index.html"><img src="sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
+  <nav aria-label="Hoofdnavigatie">
+    <a href="index.html#winkel">De winkel</a>
+    <a href="cake.html">Maak je eigen cake</a>
+    <a href="index.html#verhaal">Ons verhaal</a>
+  </nav>
+  <button id="bag" type="button">Mandje <span id="count">0</span></button>
+</header>
 <main id="main">
 <section class="hero" aria-labelledby="welcome">
   <div class="intro">
@@ -27,7 +36,17 @@
 <section class="wrap" id="winkel"><div class="heading"><div><p class="eyebrow">Uit de bakkerij</p><h2>Surinaamse <em>klassiekers.</em></h2></div><label>Toon <select id="filter"><option value="all">Alle producten</option><option value="available">Beschikbaar</option><option value="price">Prijs laag–hoog</option></select></label></div><p class="note">Conceptbeelden, voorbeeldprijzen en testformaten.</p><div id="products" class="grid"></div><noscript><ul><li><a href="product-keksi.html">Keksi</a></li><li><a href="product-gele-cake.html">Gele cake</a></li><li><a href="product-viadu.html">Viadu</a></li><li><a href="product-bojo.html">Bojo</a></li><li><a href="product-ananascake.html">Ananascake</a></li><li><a href="product-allakondre.html">Allakondre-cake</a></li><li><a href="product-pandanspekkoek.html">Pandanspekkoek</a></li><li><a href="product-pruimencake.html">Pruimencake</a></li></ul></noscript>
   <div class="cake-callout"><a href="cake.html" class="button">Stel je eigen cake samen ↗</a><p>Kies je cake, smaak en afwerking in de cakebouwer.</p></div>
 </section>
-<section class="story box-story" id="verhaal" aria-labelledby="box-title">
+<section class="wrap family-story" id="verhaal" aria-labelledby="story-title">
+  <div>
+    <p class="eyebrow">Ons verhaal</p>
+    <h2 id="story-title">Gebakken zoals <em>thuis.</em></h2>
+  </div>
+  <div class="family-copy">
+    <p>Ik ben de moeder achter Sranan Sweets. Aan mijn keukentafel draait het om samen zijn. Een plak cake bij de koffie, iets lekkers om mee te nemen of een cake die speciaal voor een verjaardag wordt gemaakt. Zo deel ik graag de smaken van mijn Surinaamse roots.</p>
+    <p>In mijn keuken vind je klassiekers als keksi, viadu en bojo. Ik bak met aandacht, van het beslag tot het inpakken. Wil je iets voor een bijzonder moment? Dan kun je je eigen cake samenstellen, van het formaat tot de afwerking.</p>
+  </div>
+</section>
+<section class="story box-story" id="doosje" aria-labelledby="box-title">
   <div class="story-copy">
     <p class="eyebrow">Van onze keuken naar jouw tafel</p>
     <h2 id="box-title">Met liefde <em>ingepakt.</em></h2>
@@ -42,7 +61,6 @@
     <figcaption>Verpakkingsconcept</figcaption>
   </figure>
 </section>
-<section class="wrap" id="bestellen"><p class="eyebrow">Zo werkt de demo</p><h2>Van oven <em>naar tafel.</em></h2><ol class="steps"><li>Kies je gebak en formaat.</li><li>Plan een vrij afhaalmoment.</li><li>Bekijk je testorder in het dashboard.</li></ol><p><a href="keukenfilm.html">Kijk mee in de keuken ↗</a></p><details><summary>Kan ik in de demo betalen?</summary><p>De checkout simuleert een betaling. Er wordt geen geld afgeschreven.</p></details><details><summary>Waar vind ik ingrediënten en allergenen?</summary><p>De bakkerij vult deze gegevens per product in na controle van haar eigen recepten.</p></details></section>
 <section class="story" id="contact"><div><p class="eyebrow">Voor een bijzondere gelegenheid</p><h2>Op <em>aanvraag.</em></h2></div><form id="inquiry"><label>Naam<input name="name" required maxlength="80"></label><label>E-mailadres<input type="email" name="email" required maxlength="120"></label><label>Je aanvraag<textarea name="message" rows="3" required maxlength="500"></textarea></label><button class="button">Bewaar testaanvraag</button><p role="status"></p></form></section>
 <section class="newsletter" id="nieuwsbrief">
   <div><p class="eyebrow">Nieuwsbrief</p><h2>Vers uit de <em>oven.</em></h2></div>
@@ -50,5 +68,19 @@
   <a id="newsletter-live" class="button" href="https://e90c932a.sibforms.com/serve/MUIFAMTUkaKZ3qePH6RwMxtckH-TtA9K91lHlcO8IJWL6bimK0OfvucelQ-pJnvvB4qe55mp5XZqxHfVYSsNkjoHInsLmCkrzILz5W3RYicIA0G3-_Y5G7JHmwZfFMhGKbZpsJVXYuNlWBpHcSgmYVjXAItw4mD5hn7HJlaDVcAFDziex2t_wX2KiCPlI3C5nM5u_zBs6tYbesWS0g==">Schrijf je in voor de nieuwsbrief ↗</a>
   <p class="note">Na je aanmelding ontvang je een bedankmail om je inschrijving te bevestigen.</p></div>
 </section>
-</main><footer><span>✿ &nbsp; Sranan Sweets</span><a href="#contact">Aanvraag op maat</a><a href="dashboard.html">Bakkerijdashboard ↗</a></footer>
+</main>
+<footer class="shop-footer">
+  <span>Sranan Sweets</span>
+  <a href="#contact">Aanvraag op maat</a>
+  <a href="dashboard.html">Bakkerijdashboard ↗</a>
+  <details id="bestellen" class="demo-info">
+    <summary>Zo werkt de demo</summary>
+    <ol>
+      <li>Kies een product of stel je eigen cake samen.</li>
+      <li>Kies in je mandje een afhaalmoment en gebruik fictieve gegevens.</li>
+      <li>Plaats een testorder. De betaling is gesimuleerd en de testorder verschijnt in het lokale dashboard.</li>
+    </ol>
+    <p><a href="keukenfilm.html">Kijk mee in de keuken ↗</a></p>
+  </details>
+</footer>
 <dialog id="product" aria-label="Productdetails"></dialog><dialog id="cart" aria-label="Winkelmandje"></dialog><div id="feedback" role="status"></div>

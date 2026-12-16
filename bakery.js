@@ -556,7 +556,6 @@ function renderStore() {
 }
 
 if ($('detail-buy')) {
-  $('bag').onclick = () => showCart();
   $('detail-buy').onclick = event => showProduct(event.currentTarget.dataset.product);
   renderStore();
   addEventListener('storage', event => { if (event.key === key) renderStore(); });
@@ -564,7 +563,6 @@ if ($('detail-buy')) {
 
 if ($('products')) {
   $('filter').onchange = renderProducts;
-  $('bag').onclick = () => showCart();
   $('products').onclick = event => {
     const button = event.target.closest('[data-product]');
     if (button) showProduct(button.dataset.product);
@@ -616,7 +614,6 @@ function initCakeForm() {
       button.disabled = false;
     }
   };
-  $('bag').onclick = () => showCart();
   renderCount();
   updatePrice();
   addEventListener('storage', event => {
@@ -625,3 +622,9 @@ function initCakeForm() {
 }
 
 if ($('cake-builder')) initCakeForm();
+
+if ($('bag') && $('cart')) {
+  $('bag').onclick = () => showCart();
+  renderCount();
+  addEventListener('storage', event => { if (event.key === key) renderCount(); });
+}

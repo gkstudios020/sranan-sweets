@@ -5,19 +5,27 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Van beslag tot cake · Sranan Sweets</title>
-  <link rel="stylesheet" href="style.css?v=pasvorm">
+<link rel="icon" type="image/svg+xml" href="sranan-sweets.svg">
+  <link rel="stylesheet" href="style.css?v=winkel">
   <link rel="stylesheet" href="keukenfilm.css">
   <script src="cake-options.js?v=tafel" defer></script>
-  <script src="bakery.js?v=tafel" defer></script>
+  <script src="bakery.js?v=winkel" defer></script>
   <script type="module" src="keukenfilm.js?v=tafel"></script>
   <link rel="stylesheet" href="site-palette.css"><script src="site-palette.js" defer></script>
 </head>
 <body>
-  <header>
-    <a class="brand" href="index.html">Sranan <i>Sweets</i></a>
-    <nav aria-label="Winkel"><a href="index.html#winkel">Naar de winkel</a><a href="cake.html">Maak je eigen cake</a></nav>
-  </header>
-  <main class="film-page">
+<a class="skip" href="#main">Naar inhoud</a>
+  <div class="notice">Surinaams gebak · Stel je eigen cake samen op bestelling</div>
+<header class="shop-header">
+  <a class="brand" href="index.html"><img src="sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
+  <nav aria-label="Hoofdnavigatie">
+    <a href="index.html#winkel">De winkel</a>
+    <a href="cake.html">Maak je eigen cake</a>
+    <a href="index.html#verhaal">Ons verhaal</a>
+  </nav>
+  <button id="bag" type="button">Mandje <span id="count">0</span></button>
+</header>
+  <main id="main" class="film-page">
     <p class="eyebrow">Een kijkje in de keuken</p>
     <h1>Van beslag <em>tot cake.</em></h1>
     <p id="film-intro">Bekijk een 3D-impressie van hoe je cake wordt klaargemaakt.</p>
@@ -44,5 +52,7 @@
       </section>
     </div>
   </main>
+<footer><span>Sranan Sweets</span><a href="index.html#bestellen">Zo werkt de demo</a></footer>
+<dialog id="cart" aria-label="Winkelmandje"></dialog>
 </body>
 </html>
