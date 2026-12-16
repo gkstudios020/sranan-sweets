@@ -18,27 +18,46 @@ function customSize(value) {
   return Object.hasOwn(customCakeSizes, value) ? customCakeSizes[value] : customCakeSizes.medium;
 }
 
+const productCakeStyles = {
+  keksi: 'keksi', 'gele-cake': 'yellow', viadu: 'viadu', bojo: 'bojo', ananascake: 'pineapple',
+  allakondre: 'allakondre', pandanspekkoek: 'pandan', pruimencake: 'prune',
+  kokoscake: 'coconut', gembercake: 'ginger', karamelcake: 'caramel', marmercake: 'marble'
+};
+
 const cakeOptions = {
   base: { classic: 'Klassiek', glutenfree: 'Glutenvrij · concept' },
-  style: { yellow: 'Gele cake', brown: 'Bruine cake', rainbow: 'Regenboogcake', bojo: 'Surinaamse bojo' },
+  style: {
+    keksi: 'Keksi', yellow: 'Gele cake', viadu: 'Viadu', bojo: 'Surinaamse bojo', pineapple: 'Ananascake',
+    allakondre: 'Allakondre-cake', pandan: 'Pandanspekkoek', prune: 'Pruimencake', coconut: 'Kokoscake',
+    ginger: 'Gembercake', caramel: 'Karamelcake', marble: 'Marmercake', brown: 'Bruine cake', rainbow: 'Regenboogcake'
+  },
   flavour: { plain: 'Zonder extra smaak', cinnamon: 'Kaneel', rum: 'Rum', both: 'Kaneel en rum' },
   filling: { none: 'Zonder krenten', raisins: 'Krenten' },
-  icing: { none: 'Zonder glazuur', vanilla: 'Crèmekleurig glazuur', rose: 'Roze glazuur' },
-  topping: { none: 'Zonder topping', sprinkles: 'Spikkels', nuts: 'Noten', coconut: 'Kokosschaafsel' }
+  icing: {
+    none: 'Zonder glazuur', vanilla: 'Crèmekleurig glazuur', rose: 'Roze glazuur',
+    cocoa: 'Chocoladebruin glazuur', lilac: 'Lila glazuur', mint: 'Mintgroen glazuur'
+  },
+  topping: {
+    none: 'Zonder topping', sprinkles: 'Spikkels', nuts: 'Noten', coconut: 'Kokosschaafsel',
+    chocolate: 'Chocoladestukjes', banana: 'Bananenchips', cherries: 'Gekonfijte kersen'
+  },
+  candles: { none: 'Zonder kaarsjes', birthday: 'Verjaardagskaarsjes' }
 };
 
 function cakeRecipe(values) {
+  const choices = { ...values, candles: values?.candles ?? 'none' };
   const entries = Object.entries(cakeOptions);
-  if (!entries.every(([key, options]) => Object.hasOwn(options, values[key]))) return null;
-  return Object.fromEntries(entries.map(([key]) => [key, values[key]]));
+  if (!entries.every(([key, options]) => Object.hasOwn(options, choices[key]))) return null;
+  return Object.fromEntries(entries.map(([key]) => [key, choices[key]]));
 }
 
 function cakeDescription(recipe) {
-  return Object.entries(cakeOptions).map(([key, options]) => options[recipe[key]]).join(' · ');
+  const choices = cakeRecipe(recipe);
+  return choices ? Object.entries(choices).map(([key, value]) => cakeOptions[key][value]).join(' · ') : '';
 }
 
 function cartKey(line) {
-  return JSON.stringify([line.id, line.size, line.recipe ?? null]);
+  return JSON.stringify([line.id, line.size, line.recipe ? cakeRecipe(line.recipe) : null]);
 }
 
 function addCartLine(state, line) {

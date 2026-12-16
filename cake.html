@@ -7,11 +7,11 @@
   <title>Stel je cake samen · Sranan Sweets</title>
 <link rel="icon" type="image/svg+xml" href="sranan-sweets.svg">
   <link rel="stylesheet" href="style.css?v=winkel">
-  <link rel="stylesheet" href="cake.css?v=preview">
-  <script src="cake-options.js?v=tafel" defer></script>
-  <script src="bakery.js?v=cta" defer></script>
+  <link rel="stylesheet" href="cake.css?v=assortiment">
+  <script src="cake-options.js?v=assortiment" defer></script>
+  <script src="bakery.js?v=assortiment" defer></script>
   <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-  <script type="module" src="cake-builder.js?v=animatie"></script>
+  <script type="module" src="cake-builder.js?v=assortiment"></script>
   <link rel="stylesheet" href="site-palette.css?v=thema"><script src="site-palette.js?v=thema" defer></script>
 </head>
 <body class="cake-page">
@@ -68,7 +68,13 @@
             <legend>1. Kies je cake</legend>
             <div class="recipe-fields">
               <label><span class="recipe-label"><span class="choice-icon" data-icon="base" data-value="" aria-hidden="true"></span>Beslag</span><select name="base" required><option value="">Maak een keuze</option><option value="classic">Klassiek</option><option value="glutenfree">Glutenvrij · concept</option></select></label>
-              <label><span class="recipe-label"><span class="choice-icon" data-icon="style" data-value="" aria-hidden="true"></span>Soort cake</span><select name="style" required><option value="">Maak een keuze</option><option value="yellow">Gele cake</option><option value="brown">Bruine cake</option><option value="rainbow">Regenboogcake</option><option value="bojo">Surinaamse bojo</option></select></label>
+              <label><span class="recipe-label"><span class="choice-icon" data-icon="style" data-value="" aria-hidden="true"></span>Soort cake</span><select name="style" required>
+                  <option value="">Maak een keuze</option><option value="keksi">Keksi</option><option value="yellow">Gele cake</option><option value="viadu">Viadu</option>
+                  <option value="bojo">Surinaamse bojo</option><option value="pineapple">Ananascake</option><option value="allakondre">Allakondre-cake</option>
+                  <option value="pandan">Pandanspekkoek</option><option value="prune">Pruimencake</option><option value="coconut">Kokoscake</option>
+                  <option value="ginger">Gembercake</option><option value="caramel">Karamelcake</option><option value="marble">Marmercake</option>
+                  <option value="brown">Bruine cake</option><option value="rainbow">Regenboogcake</option>
+                </select></label>
             </div>
             <p class="note">Glutenvrij en de overige combinaties zijn conceptopties. Voor verkoop bevestigt de bakkerij recepten en allergenen.</p>
           </fieldset>
@@ -82,8 +88,24 @@
           <fieldset>
             <legend>3. Werk hem af</legend>
             <div class="recipe-fields">
-              <label><span class="recipe-label"><span class="choice-icon" data-icon="icing" data-value="none" aria-hidden="true"></span>Glazuur</span><select name="icing"><option value="none">Zonder glazuur</option><option value="vanilla">Crèmekleurig glazuur</option><option value="rose">Roze glazuur</option></select></label>
-              <label><span class="recipe-label"><span class="choice-icon" data-icon="topping" data-value="none" aria-hidden="true"></span>Topping</span><select name="topping"><option value="none">Zonder topping</option><option value="sprinkles">Spikkels</option><option value="nuts">Noten</option><option value="coconut">Kokosschaafsel</option></select></label>
+              <label>
+                <span class="recipe-label"><span class="choice-icon" data-icon="icing" data-value="none" aria-hidden="true"></span>Glazuur</span>
+                <select name="icing">
+                  <option value="none">Zonder glazuur</option><option value="vanilla">Crèmekleurig glazuur</option><option value="rose">Roze glazuur</option>
+                  <option value="cocoa">Chocoladebruin glazuur</option><option value="lilac">Lila glazuur</option><option value="mint">Mintgroen glazuur</option>
+                </select>
+              </label>
+              <label>
+                <span class="recipe-label"><span class="choice-icon" data-icon="topping" data-value="none" aria-hidden="true"></span>Topping</span>
+                <select name="topping">
+                  <option value="none">Zonder topping</option><option value="sprinkles">Spikkels</option><option value="nuts">Noten</option><option value="coconut">Kokosschaafsel</option>
+                  <option value="chocolate">Chocoladestukjes</option><option value="banana">Bananenchips</option><option value="cherries">Gekonfijte kersen</option>
+                </select>
+              </label>
+              <label>
+                <span class="recipe-label"><span class="choice-icon" data-icon="candles" data-value="none" aria-hidden="true"></span>Kaarsjes</span>
+                <select name="candles"><option value="none">Zonder kaarsjes</option><option value="birthday">Verjaardagskaarsjes</option></select>
+              </label>
             </div>
           </fieldset>
           <fieldset class="cake-size">

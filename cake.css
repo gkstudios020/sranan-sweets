@@ -188,7 +188,7 @@
 .choice-icon[data-value=rose]::before { background: #de99a5; }
 .choice-icon[data-icon=topping]::before { width: .77rem; height: .73rem; background: radial-gradient(circle at 20% 30%,#974e45 0 13%,transparent 15%),radial-gradient(circle at 72% 20%,#c18a48 0 13%,transparent 15%),radial-gradient(circle at 43% 79%,#5f8061 0 15%,transparent 17%),radial-gradient(circle at 88% 65%,#a26b85 0 13%,transparent 15%); }
 .choice-icon[data-value=nuts]::before { width: .68rem; height: .6rem; border-radius: 65% 40% 55% 38%; background: #b98352; box-shadow: inset .14rem -.13rem #8f593c; transform: rotate(-25deg); }
-.choice-icon[data-value=coconut]::before { background: repeating-linear-gradient(40deg,#fbf2da 1px 3px,transparent 4px 6px); border-radius: 3px; }
+.choice-icon[data-icon=topping][data-value=coconut]::before { background: repeating-linear-gradient(40deg,#fbf2da 1px 3px,transparent 4px 6px); border-radius: 3px; }
 .choice-icon[data-icon=size]::before { width: var(--icon-size,.68rem); height: var(--icon-size,.68rem); border: 2px solid currentColor; border-radius: 50%; }
 .choice-icon[data-icon=size]::after { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 1px dotted currentColor; opacity: .5; }
 .choice-icon[data-value=small] { --icon-size: .43rem; }
@@ -212,9 +212,6 @@
 @media (max-width: 450px) {
   .stage-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stage-controls .stage-button { min-height: 44px; }
-}
-@media (max-width: 25rem) {
-  .recipe-fields { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 760px) {
@@ -282,4 +279,91 @@
   .mobile-preview-options { margin-bottom: .65rem; }
   .mobile-preview-options .stage-controls { margin-top: .4rem; border-radius: .65rem; }
   .has-compact-preview.simple .cake-stage { display: none; }
+}
+
+.choice-icon[data-value=cocoa]::before { background: #8f5643; }
+.choice-icon[data-value=lilac]::before { background: #b59bdd; }
+.choice-icon[data-value=mint]::before { background: #9dc5a3; }
+.choice-icon[data-value=chocolate]::before {
+  background: #744431;
+  clip-path: polygon(0 100%, 24% 43%, 48% 71%, 72% 3%, 100% 100%);
+}
+.choice-icon[data-value=banana]::before {
+  background: #e8ba6e;
+  border: 2px solid #a87b3d;
+  border-radius: 50%;
+  box-shadow: .24rem .12rem #f7d99a;
+  transform: translateX(-.12rem);
+}
+.choice-icon[data-value=cherries]::before {
+  width: .43rem;
+  height: .42rem;
+  border-radius: 50%;
+  background: #c94b60;
+  box-shadow: .27rem .10rem #a34255;
+  transform: translate(-.12rem, .15rem);
+}
+.choice-icon[data-value=cherries]::after {
+  width: .32rem;
+  height: .44rem;
+  border: solid #6b854c;
+  border-width: 1px 1px 0 0;
+  top: .38rem;
+  border-radius: 50%;
+}
+.choice-icon[data-icon=candles]::before {
+  width: .37rem;
+  height: .64rem;
+  top: .81rem;
+  background: repeating-linear-gradient(45deg, #b27b87 0 2px, #f8e5db 2px 4px);
+  border-radius: .1rem;
+}
+.choice-icon[data-value=birthday]::after {
+  width: .25rem;
+  height: .37rem;
+  top: .38rem;
+  background: #d98b42;
+  border-radius: 70% 40% 60% 50%;
+  transform: rotate(12deg);
+}
+.cake-stage[data-icing=cocoa] .cake-silhouette { border-top: 15px solid #8f5643; }
+.cake-stage[data-icing=lilac] .cake-silhouette { border-top: 15px solid #b59bdd; }
+.cake-stage[data-icing=mint] .cake-silhouette { border-top: 15px solid #9dc5a3; }
+.cake-stage[data-candles=birthday] .cake-silhouette::before {
+  content: '';
+  position: absolute;
+  bottom: 86%;
+  width: .45rem;
+  left: 48%;
+  height: 1.15rem;
+  border-radius: .1rem;
+  background: repeating-linear-gradient(45deg, #b27b87 0 3px, #f8e5db 3px 6px);
+  box-shadow: -.85rem .14rem #78a897, .85rem .12rem #ae8ac4;
+}
+@media (max-width: 450px) {
+  .recipe-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+.choice-icon[data-icon=style]:is([data-value=viadu], [data-value=keksi], [data-value=ginger], [data-value=caramel])::before { background: #aa663d; }
+.choice-icon[data-icon=style][data-value=allakondre]::before { background: linear-gradient(#d8828b 33%, #e8ba6e 33% 66%, #819f6b 66%); }
+.choice-icon[data-icon=style][data-value=pandan]::before { background: repeating-linear-gradient(#7a9856 0 2px, #d6bd73 2px 4px); }
+.choice-icon[data-icon=style][data-value=prune]::before { background: #885144; }
+.choice-icon[data-icon=style][data-value=coconut]::before { background: #efd39a; }
+.choice-icon[data-icon=style][data-value=marble]::before { background: repeating-linear-gradient(45deg, #efd39a 0 3px, #885144 3px 6px); }
+
+.cake-stage[data-style=allakondre] .cake-silhouette {
+  background: linear-gradient(#d8828b 33%, #e8ba6e 33% 66%, #819f6b 66%);
+}
+.cake-stage[data-style=pandan] .cake-silhouette {
+  border-radius: 12% / 25%;
+  background: repeating-linear-gradient(#7a9856 0 5px, #d6bd73 5px 10px);
+}
+.cake-stage:is([data-style=keksi], [data-style=viadu], [data-style=ginger], [data-style=caramel]) .cake-silhouette {
+  background: linear-gradient(#e0a668, #9e5731);
+}
+.cake-stage[data-style=prune] .cake-silhouette { background: linear-gradient(#a56a58, #633729); }
+.cake-stage[data-style=coconut] .cake-silhouette { background: linear-gradient(#f4daa6, #d79a58); }
+.cake-stage[data-style=marble] .cake-silhouette {
+  border-radius: 23% / 25%;
+  background: repeating-linear-gradient(28deg, #dfb475 0 7px, #885144 7px 13px, #efd39a 13px 22px);
 }

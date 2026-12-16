@@ -1,18 +1,34 @@
-import { createCrumbBlend, createGlazeMotion } from './cake-animation.js?v=animatie';
+import { createCrumbBlend, createGlazeMotion } from './cake-animation.js?v=assortiment';
+import { candleSlots, createCandleMotion } from './cake-candles.js';
 
-const shapes = [
-  { width: 1.26, depth: 1.26, height: .86, power: 1, flute: .035 },
-  { width: 1.57, depth: .87, height: 1.08, power: .50, flute: .018 },
-  { width: 1.22, depth: 1.22, height: 1.25, power: .90, flute: .015 },
-  { width: 1.54, depth: 1.04, height: .58, power: .29, flute: .006 }
-];
+const styles = {
+  yellow:     { width: 1.26, depth: 1.26, height: .86, power: 1, flute: .035 },
+  brown:      { width: 1.57, depth: .87, height: 1.08, power: .50, flute: .018 },
+  rainbow:    { width: 1.22, depth: 1.22, height: 1.25, power: .90, flute: .015 },
+  bojo:       { width: 1.54, depth: 1.04, height: .58, power: .29, flute: .006 },
+  keksi:      { width: 1.34, depth: 1.30, height: 1.04, power: 1, flute: .055, lobes: 9 },
+  viadu:      { width: 1.42, depth: 1.32, height: .96, power: 1, flute: .12, lobes: 7 },
+  pineapple:  { width: 1.34, depth: 1.34, height: .79, power: 1, flute: .014 },
+  allakondre: { width: 1.41, depth: 1.09, height: 1.08, power: .52, flute: .012 },
+  pandan:     { width: 1.54, depth: 1.06, height: .77, power: .23, flute: .006 },
+  prune:      { width: 1.58, depth: .91, height: 1.03, power: .49, flute: .025 },
+  coconut:    { width: 1.30, depth: 1.30, height: .94, power: 1, flute: .027 },
+  ginger:     { width: 1.54, depth: .90, height: 1.09, power: .36, flute: .035 },
+  caramel:    { width: 1.39, depth: 1.39, height: .71, power: 1, flute: .007 },
+  marble:     { width: 1.55, depth: .89, height: 1.12, power: .42, flute: .028 }
+};
+const styleNames = Object.keys(styles);
+const shapes = Object.values(styles);
 const cakeProfile = [[.82, 0], [.96, .07], [1, .24], [1, .54], [.996, .72], [.99, .87], [.94, .98], [.84, 1], [.55, 1.014], [.25, 1.018], [.001, 1.02]];
 const glazeProfile = [[.997, .76], [1.01, .87], [1.005, .95], [.955, 1.005], [.84, 1.034], [.55, 1.051], [.25, 1.055], [.001, 1.058]];
-const extraColors = {
+export const extraColors = {
   sprinkles: ['#ffcc6c', '#ec6975', '#74abc4', '#91b872', '#d999c1', '#fff3d4'],
   nuts: ['#b77844', '#e4b782', '#885337'],
   coconut: ['#fff8df', '#f4dec2'],
-  raisins: ['#503134', '#684046', '#79504b'],
+  raisins: ['#562939', '#693649', '#8e5260'],
+  chocolate: ['#512e25', '#6d4031', '#9c6249'],
+  banana: ['#e5af55', '#f4cd7b', '#e9bd73'],
+  cherries: ['#ba4052', '#d85365', '#a42e48'],
   cinnamon: ['#a55b39', '#c17a4f', '#df9b6b'],
   rum: ['#c17838', '#dfaa63', '#efc887']
 };
@@ -45,8 +61,9 @@ export function createCakeModel(THREE, platform) {
 
   const decoration = makeDecorations(THREE, animated);
   const glazeMotion = createGlazeMotion(THREE, icing, animated);
+  const candles = createCandleMotion(THREE, animated);
   const crumbBlend = createCrumbBlend(THREE, cakeMaterial);
-  const effects = [...decoration.meshes, glazeMotion.drops];
+  const effects = [...decoration.meshes, glazeMotion.drops, ...candles.meshes];
   const textures = new Map();
   let selected = {};
   let chosenShape = 0;
@@ -123,7 +140,7 @@ export function createCakeModel(THREE, platform) {
       if (['style', 'base', 'flavour', 'filling', 'size'].some(key => selected[key] !== values[key])) {
         bodyElapsed = 0;
       }
-      const shape = { brown: 1, rainbow: 2, bojo: 3 }[values.style] ?? 0;
+      const shape = Math.max(0, styleNames.indexOf(values.style));
       if (shape !== chosenShape) {
         transition = { from: cake.morphTargetInfluences.slice(), elapsed: 0 };
         chosenShape = shape;
@@ -132,6 +149,7 @@ export function createCakeModel(THREE, platform) {
       cake.material = ghost ? ghostMaterial : cakeMaterial;
       outline.visible = ghost && !values.style;
       glazeMotion.set(ghost ? 'none' : values.icing || 'none');
+      candles.set(!ghost && values.candles === 'birthday');
       decoration.setRecipe(values, selected);
       selected = values;
       if (!ghost) {
@@ -163,7 +181,8 @@ export function createCakeModel(THREE, platform) {
       const glazeActive = glazeMotion.update(deltaMs, height * 1.055);
       const piecesActive = decoration.update(deltaMs, width, depth, height, glazeMotion.coverage());
       const crumbActive = crumbBlend.update(deltaMs);
-      return time < 1 || bodyTime < 1 || glazeActive || piecesActive || crumbActive;
+      const candleActive = candles.update(deltaMs, width, depth, height * (1.021 + .033 * glazeMotion.coverage()));
+      return time < 1 || bodyTime < 1 || glazeActive || piecesActive || crumbActive || candleActive;
     },
     setScale(value) {
       product.scale.setScalar(value);
@@ -191,7 +210,7 @@ function morphGeometry(THREE, profile, glaze = false) {
         const cosine = Math.cos(angle);
         const sine = Math.sin(angle);
         const edgeWeight = Math.min(radius * radius, 1);
-        const waves = 1 + shape.flute * Math.cos(angle * 10) * edgeWeight;
+        const waves = 1 + shape.flute * Math.cos(angle * (shape.lobes || 10)) * edgeWeight;
         const drip = glaze && ring < 3
           ? (.052 + .061 * Math.cos(angle * 7) ** 2 + .048 * Math.sin(angle * 4)) * (1 - ring / 3)
           : 0;
@@ -237,7 +256,18 @@ function crumbTexture(THREE, recipe) {
   albedo.height = bump.height = 256;
   const paint = albedo.getContext('2d');
   const relief = bump.getContext('2d');
-  const palette = recipe.style === 'bojo'
+  const palette = {
+    keksi: ['#73452d', '#a36740', '#ba8051', '#b77b49', '#7c492b'],
+    viadu: ['#a76839', '#c18851', '#e0aa66', '#e3b47a', '#b16f39'],
+    pineapple: ['#c48239', '#e7ac4e', '#f4ca67', '#edb450', '#dc8d40'],
+    allakondre: ['#78a46c', '#9fb66c', '#e7b655', '#f1cb63', '#c36563', '#db8e91'],
+    pandan: ['#78924c', '#c7aa56', '#819751', '#d5b967', '#809955', '#d0b367', '#8ca15c', '#c9ae5c', '#77944c'],
+    prune: ['#462a25', '#643b32', '#7c4a3e', '#855048', '#5b332b'],
+    coconut: ['#e1ae68', '#f7d998', '#ffe6ad', '#f5d399', '#cc874e'],
+    ginger: ['#6b3b26', '#a86937', '#c28542', '#c38c48', '#85472a'],
+    caramel: ['#a75d33', '#c58045', '#d99a52', '#d79a4e', '#925027'],
+    marble: ['#d3a15e', '#f3d288', '#efc77a', '#e6b968', '#a87342']
+  }[recipe.style] || (recipe.style === 'bojo'
     ? ['#a46238', '#cd8c46', '#edbd76', '#e9b46b', '#a76a3d']
     : recipe.style === 'rainbow'
     ? ['#e199bd', '#e9b55f', '#df8068', '#9eb17b', '#a885ba']
@@ -245,9 +275,9 @@ function crumbTexture(THREE, recipe) {
       ? ['#a96940', '#bf7d4a', '#ad683f', '#9c5730', '#814623']
       : recipe.base === 'glutenfree'
         ? ['#f3ca84', '#e4ab58', '#d89040', '#e9ae60', '#b97133']
-        : ['#f4cc81', '#e6ab55', '#d88c3f', '#e2a554', '#b66b2b'];
+        : ['#f4cc81', '#e6ab55', '#d88c3f', '#e2a554', '#b66b2b']);
   const gradient = paint.createLinearGradient(0, 0, 0, 256);
-  if (recipe.style === 'rainbow') {
+  if (['rainbow', 'allakondre', 'pandan'].includes(recipe.style)) {
     palette.forEach((color, index) => {
       gradient.addColorStop(index / palette.length, color);
       gradient.addColorStop((index + .88) / palette.length, color);
@@ -257,6 +287,26 @@ function crumbTexture(THREE, recipe) {
   }
   paint.fillStyle = gradient;
   paint.fillRect(0, 0, 512, 256);
+  if (recipe.style === 'marble') {
+    for (let band = 0; band < 4; band++) {
+      paint.beginPath();
+      for (let x = 0; x <= 512; x += 8) {
+        const y = 55 + band * 49 + 21 * Math.sin(x / 47 + band) + 10 * Math.sin(x / 25 + band * 2);
+        if (x === 0) paint.moveTo(x, y);
+        else paint.lineTo(x, y);
+      }
+      paint.lineWidth = 12 + band * 4;
+      paint.strokeStyle = band % 2 ? '#744331' : '#895239';
+      paint.stroke();
+    }
+  }
+  if (recipe.style === 'pineapple' || recipe.style === 'prune' || recipe.style === 'coconut') {
+    const flecks = seededRandom(12);
+    paint.fillStyle = { pineapple: '#ffe0a274', prune: '#39231cb8', coconut: '#fff3d3bb' }[recipe.style];
+    for (let index = 0; index < 70; index++) {
+      paint.fillRect(flecks() * 512, flecks() * 256, 2 + flecks() * 9, 1 + flecks() * 6);
+    }
+  }
   relief.fillStyle = '#aaa';
   relief.fillRect(0, 0, 512, 256);
   if (recipe.flavour !== 'plain') {
@@ -295,14 +345,20 @@ function makeDecorations(THREE, parent) {
     sprinkles: { count: 105, size: [.061, .022, .024] },
     nuts: { count: 40, size: [.083, .032, .046] },
     coconut: { count: 76, size: [.074, .015, .034] },
-    raisins: { count: 35, size: [.060, .032, .046] },
+    raisins: { count: 26, size: [.074, .043, .057] },
+    chocolate: { count: 47, size: [.056, .046, .056] },
+    banana: { count: 24, size: [.105, .055, .087] },
+    cherries: { count: 13, size: [.091, .076, .087] },
     cinnamon: { count: 26, size: [.035, .028, .025], transient: true },
     rum: { count: 18, size: [.039, .077, .039], transient: true }
   };
   const groups = Object.entries(types).map(([type, config]) => {
     const { count } = config;
-    const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial({
-      roughness: type === 'rum' ? .35 : .72
+    const form = type === 'chocolate' ? new THREE.ConeGeometry(1, 1.65, 5)
+      : type === 'banana' ? new THREE.CylinderGeometry(1, .9, .36, 10)
+      : type === 'cherries' ? new THREE.SphereGeometry(1, 9, 7) : geometry;
+    const mesh = new THREE.InstancedMesh(form, new THREE.MeshStandardMaterial({
+      roughness: ['rum', 'cherries', 'raisins'].includes(type) ? .35 : .72
     }), count);
     mesh.frustumCulled = false;
     mesh.visible = false;
@@ -310,9 +366,15 @@ function makeDecorations(THREE, parent) {
     const palette = extraColors[type];
     const pieces = Array.from({ length: count }, (_, index) => {
       mesh.setColorAt(index, new THREE.Color(palette[index % palette.length]));
+      let angle;
+      let radius;
+      do {
+        angle = random() * Math.PI * 2;
+        radius = (type === 'raisins' ? .67 : .81) * Math.sqrt(random());
+      } while (candleSlots.some(([x, z]) => Math.hypot(x - Math.cos(angle) * radius, z - Math.sin(angle) * radius) < .14));
       return {
-        angle: random() * Math.PI * 2,
-        radius: .81 * Math.sqrt(random()),
+        angle,
+        radius,
         turn: random() * Math.PI,
         scale: .80 + random() * .52,
         delay: random(),
@@ -349,9 +411,7 @@ function makeDecorations(THREE, parent) {
           }
           continue;
         }
-        const on = ready && (type === 'raisins'
-          ? recipe.filling === type && (!recipe.icing || recipe.icing === 'none')
-          : recipe.topping === type);
+        const on = ready && (type === 'raisins' ? recipe.filling === type : recipe.topping === type);
         if (on === group.on) continue;
         start(group, on ? 'in' : 'out');
         group.on = on;
@@ -407,7 +467,8 @@ function makeDecorations(THREE, parent) {
           visible ||= pose.size > 0;
           const angle = piece.angle + pose.turn * (config.transient ? .32 : .045);
           const radius = Math.max(0, piece.radius + pose.side);
-          const surface = height * (type === 'raisins' ? 1.027 : 1.029 + .048 * glaze);
+          const coated = amount((glaze - piece.radius * .66 + .04) / .16);
+          const surface = height * (1.029 + .033 * coated) + (type === 'raisins' ? .022 * coated : 0);
           transform.position.set(Math.cos(angle) * radius * width, surface + pose.vertical, Math.sin(angle) * radius * depth);
           transform.rotation.set(.16 + pose.turn, piece.turn + pose.turn, .12 + pose.turn * .6);
           const size = piece.scale * pose.size;

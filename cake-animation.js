@@ -1,6 +1,10 @@
 const clamp = value => Math.max(0, Math.min(1, value));
 const smooth = value => value * value * (3 - 2 * value);
 
+export const icingColors = {
+  vanilla: '#fff1db', rose: '#f2a0a9', cocoa: '#8f5643', lilac: '#b59bdd', mint: '#9dc5a3'
+};
+
 export function createCrumbBlend(THREE, material) {
   const previous = { value: null };
   const amount = { value: 1 };
@@ -102,7 +106,7 @@ export function createGlazeMotion(THREE, icing, parent) {
       selected = value;
       fromCoverage = coverage.value;
       fromColor.lerp(material.color, colorTravel.value);
-      if (value !== 'none') toColor.set(value === 'rose' ? '#f2a0a9' : '#fff1db');
+      if (value !== 'none') toColor.set(icingColors[value] ?? icingColors.vanilla);
       elapsed = 0;
     },
     update(delta, surface) {

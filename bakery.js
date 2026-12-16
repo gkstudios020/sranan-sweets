@@ -23,7 +23,11 @@ const defaults = {
     { id: 'ananascake', name: 'Ananascake', color: '#946034', price: 1950, active: true },
     { id: 'allakondre', name: 'Allakondre-cake', color: '#955761', price: 2250, active: true },
     { id: 'pandanspekkoek', name: 'Pandanspekkoek', color: '#626748', price: 2300, active: true },
-    { id: 'pruimencake', name: 'Pruimencake', color: '#714a43', price: 2150, active: true }
+    { id: 'pruimencake', name: 'Pruimencake', color: '#714a43', price: 2150, active: true },
+    { id: 'kokoscake', name: 'Kokoscake', color: '#927747', price: 1950, imageExtension: 'jpg', active: true },
+    { id: 'gembercake', name: 'Gembercake', color: '#995b37', price: 2050, imageExtension: 'jpg', active: true },
+    { id: 'karamelcake', name: 'Karamelcake', color: '#9b6039', price: 2200, imageExtension: 'jpg', active: true },
+    { id: 'marmercake', name: 'Marmercake', color: '#5d6448', price: 2100, imageExtension: 'jpg', active: true }
   ],
   orders: [], inquiries: [], subscribers: [], cart: [], discounts: [],
   settings: { limit: 8, lead: 2, closed: [], paused: false }
@@ -66,9 +70,11 @@ function availability(state, quantity) {
 function cartRows(state) {
   return state.cart.flatMap(line => {
     const recipe = line.id === customCake.id && line.recipe ? cakeRecipe(line.recipe) : null;
-    const product = recipe ? { ...customCake, active: true } : state.products.find(entry => entry.id === line.id);
+    const product = recipe
+      ? { ...customCake, name: cakeOptions.style[recipe.style] + ' op maat', active: true }
+      : state.products.find(entry => entry.id === line.id);
     return product?.active ? [{
-      ...line, name: product.name, price: product.price + orderSize(line).extra
+      ...line, ...(recipe ? { recipe } : {}), name: product.name, price: product.price + orderSize(line).extra
     }] : [];
   });
 }
@@ -82,6 +88,10 @@ function show(dialog, html) {
   if (!dialog.open) dialog.showModal();
 }
 
+function productPhoto(product) {
+  return 'product-' + product.id + '.' + (product.imageExtension || 'webp');
+}
+
 function renderProducts() {
   const state = read();
   let products = state.products.slice();
@@ -89,7 +99,7 @@ function renderProducts() {
   if ($('filter').value === 'price') products.sort((a, b) => a.price - b.price);
   $('products').innerHTML = products.map(product => `
     <article class="card">
-      <button class="tile product-photo" data-product="${product.id}" style="--tile:${product.color}" aria-label="Bekijk ${escapeHtml(product.name)}"><img src="product-${product.id}.webp" width="620" height="620" loading="lazy" decoding="async" alt=""></button>
+      <button class="tile product-photo" data-product="${product.id}" style="--tile:${product.color}" aria-label="Bekijk ${escapeHtml(product.name)}"><img src="${productPhoto(product)}" width="620" height="620" loading="lazy" decoding="async" alt=""></button>
       <h3>${escapeHtml(product.name)}</h3>
       <p class="note">${product.active ? 'Vanaf ' + money(product.price) : 'Tijdelijk niet beschikbaar'}</p>
       <a class="text-button" href="product-${product.id}.html">Over ${escapeHtml(product.name)} ↗</a>
@@ -103,8 +113,10 @@ function renderCount(state = read()) {
 
 function showProduct(id) {
   const product = read().products.find(entry => entry.id === id);
+  const style = productCakeStyles[id];
   show($('product'), dialogTitle(product.name) + `
-    <img class="detail-art" src="product-${product.id}.webp" width="620" height="620" alt="Conceptbeeld van ${escapeHtml(product.name)}"><p class="note">Voorbeeldproduct. Ingrediënten, allergenen, bewaring, houdbaarheid en porties wachten op goedkeuring.</p>
+    <img class="detail-art" src="${productPhoto(product)}" width="620" height="620" alt="Conceptbeeld van ${escapeHtml(product.name)}"><p class="note">Voorbeeldproduct. Ingrediënten, allergenen, bewaring, houdbaarheid en porties wachten op goedkeuring.</p>
+    ${style ? `<p><a href="cake.html?soort=${style}">Pas deze cake aan in 3D ↗</a></p>` : ''}
     <form id="add"><div class="fields">
     <label>Formaat<select name="size">${sizes.map((size, index) => `<option value="${index}">${size.name} · ${money(product.price + size.extra)}</option>`).join('')}</select></label>
     <label>Aantal<input name="quantity" type="number" min="1" max="20" value="1" required></label>

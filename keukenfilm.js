@@ -1,5 +1,6 @@
 import { createKitchen } from './kitchen-scene.js?v=tafel';
-import { createCakeModel } from './cake-model.js?v=animatie';
+import { createCakeModel, extraColors } from './cake-model.js?v=assortiment';
+import { icingColors } from './cake-animation.js?v=assortiment';
 import { createSteam } from './cake-steam.js';
 
 const shots = [
@@ -7,7 +8,7 @@ const shots = [
   { start: 3.8, end: 7.7, title: 'De oven in', description: 'De vorm schuift de verwarmde oven in.' },
   { start: 7.7, end: 12, title: 'De afwerking', description: '' }
 ];
-const demo = { base:'classic', style:'rainbow', flavour:'plain', filling:'none', icing:'rose', topping:'sprinkles' };
+const demo = { base:'classic', style:'rainbow', flavour:'plain', filling:'none', icing:'rose', topping:'sprinkles', candles:'none' };
 const params = new URLSearchParams(location.search);
 const order = read().orders.find(entry => entry.id === params.get('order'));
 const savedRow = order?.rows[Number(params.get('cake'))];
@@ -15,8 +16,8 @@ const savedCake = savedRow?.recipe;
 const filmSize = customSize(savedRow?.size);
 const recipe = (savedCake && cakeRecipe(savedCake)) || demo;
 const recipeName = cakeOptions.style[recipe.style];
-const finish = [recipe.icing === 'none' ? '' : cakeOptions.icing[recipe.icing], recipe.topping === 'none' ? '' : cakeOptions.topping[recipe.topping]].filter(Boolean);
-shots[2].description = finish.length ? 'De afwerking van je ' + recipeName.toLowerCase() + ' met ' + finish.join(' en ').toLowerCase() + '.' : 'Je ' + recipeName.toLowerCase() + ' blijft puur, zonder glazuur of topping.';
+const finish = ['icing', 'topping', 'candles'].flatMap(key => recipe[key] === 'none' ? [] : [cakeOptions[key][recipe[key]]]);
+shots[2].description = finish.length ? 'De afwerking van je ' + recipeName.toLowerCase() + ' met ' + new Intl.ListFormat('nl').format(finish).toLowerCase() + '.' : 'Je ' + recipeName.toLowerCase() + ' blijft puur, zonder glazuur of topping.';
 const $film = id => document.getElementById(id);
 $film('film-intro').textContent = savedCake
   ? recipeName + ' · ' + (savedRow.size === 0 ? 'Standaard' : filmSize.name) + ' · testbestelling ' + order.id + '.'
@@ -118,7 +119,7 @@ function createFilm(THREE) {
     return new THREE.LatheGeometry(profile.map(([r,y]) => new THREE.Vector2(r,y)),steps);
   }
   const steel = material('#74615b',.36,.42);
-  const batter = material({brown:'#ad6349',rainbow:'#eeb893',yellow:'#f1ba6d',bojo:'#e2a568'}[recipe.style], .39);
+  const batter = material({brown:'#ad6349',rainbow:'#eeb893',yellow:'#f1ba6d',bojo:'#e2a568',pandan:'#a6a762',prune:'#815345',ginger:'#b47c48'}[recipe.style] || '#e7ac68', .39);
   const ceramic = material('#d5917d', .42);
   const cakePan = lathe([[0,0],[.94,0],[.98,.025],[1.04,.36],[1.06,.40],[1.01,.41],[.98,.36],[.9,.05],[0,.05]]);
   const pourSetup = new THREE.Group();
@@ -174,9 +175,7 @@ function createFilm(THREE) {
   const steam = createSteam(THREE,finishing);
   const shower = new THREE.Group();
   finishing.add(shower);
-  const decorationColors = recipe.topping === 'sprinkles'
-    ? ['#d86680','#e8b155','#73a986','#f5e1c0']
-    : recipe.topping === 'nuts' ? ['#a05e3f','#ca9160','#e4ba83'] : ['#fff0d8'];
+  const decorationColors = extraColors[recipe.topping] ?? ['#fff0d8'];
   const grains = Array.from({length:24},(_,index) => {
     const angle = index * 2.399963;
     const distance = .94 * Math.sqrt((index+1)/24);
@@ -185,7 +184,7 @@ function createFilm(THREE) {
     grain.rotation.y = angle;
     return grain;
   });
-  const icingPaint = material(recipe.icing === 'rose' ? '#eda2ad' : '#f7e5cd', .35);
+  const icingPaint = material(icingColors[recipe.icing] ?? icingColors.vanilla, .35);
   const icingDrizzle = mesh(finishing,new THREE.CylinderGeometry(.05,.037,.66,16),icingPaint,.13,1.55,0);
 
   let lastFrame = [0,0];
@@ -220,9 +219,10 @@ function createFilm(THREE) {
     } else {
       const icing = time >= .33 ? recipe.icing : 'none';
       const topping = time >= .63 ? recipe.topping : 'none';
-      const state = icing + '/' + topping;
+      const candles = time >= .82 ? recipe.candles : 'none';
+      const state = icing + '/' + topping + '/' + candles;
       if (state !== lastFinish) {
-        cake.setRecipe({...recipe, icing, topping});
+        cake.setRecipe({...recipe, icing, topping, candles});
         lastFinish = state;
       }
       cake.update(Infinity);

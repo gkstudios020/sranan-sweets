@@ -1,4 +1,4 @@
-import { createKitchenViewer } from './cake-viewer.js?v=animatie';
+import { createKitchenViewer } from './cake-viewer.js?v=assortiment';
 
 const form = document.querySelector('#cake-builder');
 const stage = document.querySelector('#cake-stage');
@@ -22,6 +22,12 @@ const optionsPanel = document.querySelector('#cake-options-panel');
 const compactViewport = matchMedia('(max-width: 760px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let viewer;
+
+const presetStyle = new URLSearchParams(location.search).get('soort');
+if (Object.hasOwn(cakeOptions.style, presetStyle)) {
+  form.elements.style.value = presetStyle;
+  form.elements.base.value = 'classic';
+}
 
 function arrangePreview() {
   const compact = compactViewport.matches;
@@ -54,6 +60,7 @@ function selections() {
   stage.dataset.style = values.style;
   stage.dataset.icing = values.icing;
   stage.dataset.topping = values.topping;
+  stage.dataset.candles = values.candles;
   viewer?.setRecipe(values);
   updateQuantity();
   return values;
