@@ -7,11 +7,11 @@
   <title>Stel je cake samen · Sranan Sweets</title>
 <link rel="icon" type="image/svg+xml" href="assets/sranan-sweets.svg">
   <link rel="stylesheet" href="style.css?v=assortiment">
-  <link rel="stylesheet" href="cake.css?v=keuzeknoppen">
+  <link rel="stylesheet" href="cake.css?v=weergave">
   <script src="cake-options.js?v=assortiment" defer></script>
   <script src="bakery.js?v=keuzeknoppen" defer></script>
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
-  <script type="module" src="cake-builder.js?v=keuzeknoppen"></script>
+  <script type="module" src="cake-builder.js?v=weergave"></script>
   <link rel="stylesheet" href="site-palette.css?v=stalen"><script src="site-palette.js?v=stalen" defer></script>
 <script src="cake-maker-menu.js" defer></script>
 </head>
@@ -63,6 +63,13 @@
         <p class="eyebrow">Surinaamse familiebakkerij</p>
         <h1 id="cake-title">Stel je cake <em>samen.</em></h1>
         <p class="cake-intro">Kies het beslag en de afwerking aan het werkblad. Je ziet je cake bij elke keuze veranderen.</p>
+        <div class="cake-interface" id="cake-interface" hidden>
+          <span id="cake-interface-label">Weergave</span>
+          <div class="cake-interface-options" role="group" aria-labelledby="cake-interface-label">
+            <button type="button" data-interface="icons" aria-pressed="false">Pictogrammen</button>
+            <button type="button" data-interface="menus" aria-pressed="false">Dropdownmenu’s</button>
+          </div>
+        </div>
         <details class="mobile-preview-options" id="mobile-preview-options" hidden>
           <summary>3D-opties</summary>
         </details>

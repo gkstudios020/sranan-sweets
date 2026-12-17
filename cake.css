@@ -519,3 +519,37 @@
 .recipe-choice-button .choice-icon[data-value=disco] { --mood-color: #7d68ad; }
 .recipe-choice-button .choice-icon[data-value=baby] { --mood-color: #d78caa; }
 .recipe-choice-button .choice-icon[data-value=birthday] { --mood-color: #63a697; }
+
+.cake-interface {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+  margin: 0 0 .85rem;
+  font-size: .79rem;
+  font-weight: 720;
+}
+.cake-interface[hidden], .recipe-buttons[hidden] { display: none; }
+.cake-interface-options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .15rem;
+  padding: .18rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  background: var(--theme-panel, #f5e1ce);
+}
+.cake-interface-options button {
+  min-height: 44px;
+  padding: .3rem .6rem;
+  border: 1px solid transparent;
+  border-radius: .53rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.cake-interface-options button[aria-pressed="true"] {
+  border-color: var(--cta-color, var(--brick));
+  background: var(--theme-paper, #fff8ee);
+}
+.cake-interface-options button:hover { border-color: var(--cta-color, var(--brick)); }

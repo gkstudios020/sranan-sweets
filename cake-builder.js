@@ -89,16 +89,46 @@ function activateChoiceButtons(group) {
   });
   source.addEventListener('change', showSelected);
   form.addEventListener('reset', () => queueMicrotask(showSelected));
-  // The source stays in the form so the preview, prices and cart read the same value.
-  source.required = false;
-  source.hidden = true;
-  label.removeAttribute('for');
-  group.classList.add('has-choice-buttons');
   group.append(buttons);
   showSelected();
+  return { group, source, label, buttons, required: source.required };
 }
 
-document.querySelectorAll('[data-choices]').forEach(activateChoiceButtons);
+const choiceGroups = [...document.querySelectorAll('[data-choices]')].map(activateChoiceButtons);
+const interfaceControl = document.querySelector('#cake-interface');
+const interfaceButtons = [...interfaceControl.querySelectorAll('[data-interface]')];
+const interfaceKey = 'sranan-cake-interface';
+let interfaceMode = 'icons';
+
+try {
+  if (localStorage.getItem(interfaceKey) === 'menus') interfaceMode = 'menus';
+} catch {}
+
+function setInterface(mode) {
+  interfaceMode = mode;
+  const showIcons = mode === 'icons';
+  for (const { group, source, label, buttons, required } of choiceGroups) {
+    // The form always keeps the same controls and recipe values.
+    source.hidden = showIcons;
+    source.required = !showIcons && required;
+    buttons.hidden = !showIcons;
+    group.classList.toggle('has-choice-buttons', showIcons);
+    if (showIcons) label.removeAttribute('for');
+    else label.htmlFor = source.id;
+  }
+  for (const button of interfaceButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.interface === mode));
+  }
+}
+
+setInterface(interfaceMode);
+interfaceControl.hidden = false;
+for (const button of interfaceButtons) {
+  button.addEventListener('click', () => {
+    setInterface(button.dataset.interface);
+    try { localStorage.setItem(interfaceKey, interfaceMode); } catch {}
+  });
+}
 
 function arrangePreview() {
   const compact = compactViewport.matches;
