@@ -20,7 +20,8 @@ if (testMode && (!testEmails.size || (mollieKey && !mollieKey.startsWith('test_'
 if (!testMode && mollieKey?.startsWith('test_')) {
   throw Error('Een Mollie-testsleutel hoort in de testomgeving.');
 }
-const publicUrl = env.BAKERY_URL?.replace(/\/$/, '');
+const publicUrl = (env.BAKERY_URL || env.RENDER_EXTERNAL_URL)?.replace(/\/$/, '');
+const publicContact = env.BAKERY_CONTACT_EMAIL || (testMode ? '' : env.BAKERY_EMAIL);
 const ready = Boolean(publicUrl?.startsWith('https://') && env.BREVO_API_KEY && env.BAKERY_EMAIL && env.BAKERY_SENDER && env.BAKERY_PICKUP);
 const depositPercent = Number(env.BAKERY_DEPOSIT_PERCENT || 25);
 const depositThreshold = Number(env.BAKERY_DEPOSIT_FROM_CENTS || 10000);
@@ -406,7 +407,7 @@ const server = createServer(async (request, response) => {
     if (request.method === 'GET' && path === '/api/planning') {
       const current = settings();
       return json(response, { testMode, open: ready && !current.paused, days: ready ? slots() : [], times, rushPercent,
-        ...(env.BAKERY_EMAIL && { email: env.BAKERY_EMAIL }), unavailable: current.unavailable, discounts: Object.keys(discounts).length > 0 });
+        ...(publicContact && { email: publicContact }), unavailable: current.unavailable, discounts: Object.keys(discounts).length > 0 });
     }
     if (request.method === 'POST' && ['/api/offerte', '/api/bestellingen'].includes(path)) {
       let data;

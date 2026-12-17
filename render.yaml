@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: sranan-sweets-familietest
+    runtime: node
+    plan: starter
+    region: frankfurt
+    autoDeployTrigger: "off"
+    buildCommand: node --check bestelserver.cjs
+    startCommand: node bestelserver.cjs
+    healthCheckPath: /api/planning
+    disk:
+      name: testbestellingen
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: BIND
+        value: "0.0.0.0"
+      - key: BAKERY_DB
+        value: /var/data/testbestellingen.sqlite
+      - key: BAKERY_TEST_MODE
+        value: "1"
+      - key: BAKERY_PICKUP
+        value: "Afhaalpunt voor de familietest"
+      - key: BAKERY_ADMIN_PASSWORD
+        generateValue: true
+      - key: BAKERY_TEST_EMAILS
+        sync: false
+      - key: BAKERY_EMAIL
+        sync: false
+      - key: BAKERY_SENDER
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MOLLIE_API_KEY
+        sync: false

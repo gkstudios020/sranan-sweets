@@ -62,12 +62,21 @@ De twee draaibare cakes zijn procedurele modellen op basis van de referentiefoto
 
 ## Online familietest
 
-Gebruik een eigen HTTPS-adres en database voor de familietest. Voor Render kan dit als Node-webservice met één instantie en een persistente schijf. Gebruik als buildcommando `node --check bestelserver.cjs` en als startcommando `node bestelserver.cjs`. Zet `BIND=0.0.0.0`, `NODE_VERSION=24` en `BAKERY_URL` op de HTTPS-URL van die service. Bij een schijf op `/var/data` kan `BAKERY_DB` bijvoorbeeld `/var/data/testbestellingen.sqlite` zijn.
+[Zet de familietest op Render klaar](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fgkstudios020%2Fsranan-sweets). Het Blueprint-bestand `render.yaml` kiest één Node Starter-webservice in Frankfurt met een persistente schijf van 1 GB voor de testbestellingen. De applicatie gebruikt automatisch de externe HTTPS-URL die Render aan de service toewijst. De gebruikersnaam voor het beheer is `bakkerij`. Render genereert het wachtwoord.
 
-- Zet `BAKERY_TEST_MODE=1` en `BAKERY_TEST_EMAILS` op de uitgenodigde klantadressen, gescheiden door komma's. De bevestiging en bakkerijmail krijgen de aanduiding **[TEST]**.
-- Gebruik als `MOLLIE_API_KEY` de sleutel uit de testomgeving van het Mollie-websiteprofiel. Zonder die sleutel kun je bestellingen onder de aanbetalingsgrens testen. Met de testsleutel kun je ook de betaalpagina en de webhook testen zonder afschrijving.
-- Vul de Brevo-afzender, het antwoord- en bestelinboxadres, het afhaaladres en het gekozen wachtwoord in de hostingomgeving in. Bewaar sleutels en wachtwoorden alleen in de secret-instellingen van de service.
-- Deel het adres van deze webservice met de testers. Laat de huidige GitHub Pages-site buiten de testafrekening. Begin voor echte verkoop met een aparte configuratie en een lege productiedatabase.
+Vul tijdens de aanmaak deze waarden rechtstreeks in Render in:
+
+| Variabele | Inhoud |
+| --- | --- |
+| `BAKERY_TEST_EMAILS` | E-mailadres van je moeder en eventuele andere testers. Scheid meerdere adressen met komma’s. |
+| `BAKERY_EMAIL` | Inkomend e-mailadres waar de bakkerij een kopie van bestellingen krijgt. |
+| `BAKERY_SENDER` | Gecontroleerde afzender voor transactionele mail in Brevo. |
+| `BREVO_API_KEY` | Brevo API-sleutel voor echte bezorging van de mail met **[TEST]** in het onderwerp. |
+| `MOLLIE_API_KEY` | Mollie-testsleutel die begint met `test_`. |
+
+De afhaalvermelding in de mail is standaard **Afhaalpunt voor de familietest**. Voor een Mollie-proefbetaling kies je een mandje van minimaal €100. Bij een succesvol afgeronde testbetaling verandert de bestelling in bevestigd. De bevestiging en de bakkerijmail gaan alleen naar het uitgenodigde klantadres en de ingestelde bestelinbox.
+
+Deel het HTTPS-adres van de Render-service met de testers. De GitHub Pages-site blijft beschikbaar voor het bekijken van de winkel. Begin voor echte verkoop met een aparte configuratie en een lege productiedatabase.
 
 ## Dieet- en allergeneninformatie
 
