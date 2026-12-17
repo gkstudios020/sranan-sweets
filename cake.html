@@ -7,12 +7,12 @@
   <title>Stel je cake samen · Sranan Sweets</title>
 <link rel="icon" type="image/svg+xml" href="assets/sranan-sweets.svg">
   <link rel="stylesheet" href="style.css?v=assortiment">
-  <link rel="stylesheet" href="cake.css?v=bestellen">
+  <link rel="stylesheet" href="cake.css?v=keuzeknoppen">
   <script src="cake-options.js?v=assortiment" defer></script>
-  <script src="bakery.js?v=assortiment" defer></script>
+  <script src="bakery.js?v=keuzeknoppen" defer></script>
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
-  <script type="module" src="cake-builder.js?v=bestellen"></script>
-  <link rel="stylesheet" href="site-palette.css?v=voet"><script src="site-palette.js?v=voet" defer></script>
+  <script type="module" src="cake-builder.js?v=keuzeknoppen"></script>
+  <link rel="stylesheet" href="site-palette.css?v=stalen"><script src="site-palette.js?v=stalen" defer></script>
 <script src="cake-maker-menu.js" defer></script>
 </head>
 <body class="cake-page">
@@ -48,12 +48,12 @@
         <label id="steam-setting" class="steam-setting" for="steam-amount" hidden>
           <span>Stoom</span><input id="steam-amount" type="range" min="0" max="100" step="5" value="65"><output id="steam-value" for="steam-amount">65%</output>
         </label>
-        <label id="kitchen-lighting" class="kitchen-lighting" for="kitchen-mood" hidden>
-          <span>Sfeer in de keuken</span>
+        <div id="kitchen-lighting" class="kitchen-lighting" data-choices="mood" hidden>
+          <label id="choice-mood-title" for="kitchen-mood">Sfeer in de keuken</label>
           <select id="kitchen-mood">
             <option value="day">Daglicht</option><option value="evening">Avondlicht</option><option value="disco">Disco</option><option value="baby">Babyshower</option><option value="birthday">Verjaardag</option>
           </select>
-        </label>
+        </div>
         <p class="preview-caption" id="preview-caption">Sleep om rond de cake te kijken. Met een toetsenbord gebruik je de pijltjestoetsen.</p>
         <p class="preview-caption scene-status" id="scene-status" role="status"></p>
       </div>
@@ -70,58 +70,73 @@
           <fieldset>
             <legend>1. Kies je cake</legend>
             <div class="recipe-fields">
-              <label><span class="recipe-label"><span class="choice-icon" data-icon="base" data-value="" aria-hidden="true"></span>Beslag</span><select name="base" required><option value="">Maak een keuze</option><option value="classic">Klassiek</option><option value="glutenfree">Glutenvrij op aanvraag</option></select></label>
-              <label><span class="recipe-label"><span class="choice-icon" data-icon="style" data-value="" aria-hidden="true"></span>Soort cake</span><select name="style" required>
+              <div class="recipe-choice" data-choices="base">
+                <label id="choice-base-title" for="choice-base">Beslag</label>
+                <select id="choice-base" name="base" required><option value="">Maak een keuze</option><option value="classic">Klassiek</option><option value="glutenfree">Glutenvrij op aanvraag</option></select>
+              </div>
+              <div class="recipe-choice" data-choices="style">
+                <label id="choice-style-title" for="choice-style">Soort cake</label>
+                <select id="choice-style" name="style" required>
                   <option value="">Maak een keuze</option><option value="keksi">Keksi</option><option value="yellow">Gele cake</option><option value="viadu">Viadu</option>
                   <option value="bojo">Surinaamse bojo</option><option value="pineapple">Ananascake</option><option value="allakondre">Allakondre-cake</option>
                   <option value="pandan">Pandanspekkoek</option><option value="prune">Pruimencake</option><option value="coconut">Kokoscake</option>
                   <option value="ginger">Gembercake</option><option value="caramel">Karamelcake</option><option value="marble">Marmercake</option>
                   <option value="brown">Bruine cake</option><option value="rainbow">Regenboogcake</option>
-                </select></label>
+                </select>
+              </div>
             </div>
             <p class="note">Een allergie of dieetwens? Neem vooraf contact op over de ingrediënten en bereiding.</p>
           </fieldset>
           <fieldset>
             <legend>2. Geef hem smaak</legend>
             <div class="recipe-fields">
-              <label><span class="recipe-label"><span class="choice-icon" data-icon="flavour" data-value="plain" aria-hidden="true"></span>Extra smaak</span><select name="flavour"><option value="plain">Zonder extra smaak</option><option value="cinnamon">Kaneel</option><option value="rum">Rum</option><option value="both">Kaneel en rum</option></select></label>
-              <label><span class="recipe-label"><span class="choice-icon" data-icon="filling" data-value="none" aria-hidden="true"></span>Vulling</span><select name="filling"><option value="none">Zonder krenten</option><option value="raisins">Krenten</option></select></label>
+              <div class="recipe-choice" data-choices="flavour">
+                <label id="choice-flavour-title" for="choice-flavour">Extra smaak</label>
+                <select id="choice-flavour" name="flavour"><option value="plain">Zonder extra smaak</option><option value="cinnamon">Kaneel</option><option value="rum">Rum</option><option value="both">Kaneel en rum</option></select>
+              </div>
+              <div class="recipe-choice" data-choices="filling">
+                <label id="choice-filling-title" for="choice-filling">Vulling</label>
+                <select id="choice-filling" name="filling"><option value="none">Zonder krenten</option><option value="raisins">Krenten</option></select>
+              </div>
             </div>
           </fieldset>
           <fieldset>
             <legend>3. Werk hem af</legend>
             <div class="recipe-fields">
-              <label>
-                <span class="recipe-label"><span class="choice-icon" data-icon="icing" data-value="none" aria-hidden="true"></span>Glazuur</span>
-                <select name="icing">
+              <div class="recipe-choice" data-choices="icing">
+                <label id="choice-icing-title" for="choice-icing">Glazuur</label>
+                <select id="choice-icing" name="icing">
                   <option value="none">Zonder glazuur</option><option value="vanilla">Crèmekleurig glazuur</option><option value="rose">Roze glazuur</option>
                   <option value="cocoa">Chocoladebruin glazuur</option><option value="lilac">Lila glazuur</option><option value="mint">Mintgroen glazuur</option>
                 </select>
-              </label>
-              <label>
-                <span class="recipe-label"><span class="choice-icon" data-icon="topping" data-value="none" aria-hidden="true"></span>Topping</span>
-                <select name="topping">
+              </div>
+              <div class="recipe-choice" data-choices="topping">
+                <label id="choice-topping-title" for="choice-topping">Topping</label>
+                <select id="choice-topping" name="topping">
                   <option value="none">Zonder topping</option><option value="sprinkles">Spikkels</option><option value="nuts">Noten</option><option value="coconut">Kokosschaafsel</option>
                   <option value="chocolate">Chocoladestukjes</option><option value="banana">Bananenchips</option><option value="cherries">Gekonfijte kersen</option>
                 </select>
-              </label>
-              <label>
-                <span class="recipe-label"><span class="choice-icon" data-icon="candles" data-value="none" aria-hidden="true"></span>Kaarsjes</span>
-                <select name="candles"><option value="none">Zonder kaarsjes</option><option value="birthday">Verjaardagskaarsjes</option></select>
-              </label>
+              </div>
+              <div class="recipe-choice" data-choices="candles">
+                <label id="choice-candles-title" for="choice-candles">Kaarsjes</label>
+                <select id="choice-candles" name="candles"><option value="none">Zonder kaarsjes</option><option value="birthday">Verjaardagskaarsjes</option></select>
+              </div>
             </div>
           </fieldset>
           <fieldset class="cake-size">
             <legend>Formaat en aantal</legend>
             <div class="recipe-fields">
-              <label><span class="recipe-label"><span class="choice-icon" data-icon="size" data-value="medium" aria-hidden="true"></span>Formaat</span><select name="size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Groot</option><option value="extraLarge">Extra groot</option><option value="slices">Per 3 plakken</option></select></label>
+              <div class="recipe-choice" data-choices="size">
+                <label id="choice-size-title" for="choice-size">Formaat</label>
+                <select id="choice-size" name="size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Groot</option><option value="extraLarge">Extra groot</option><option value="slices">Per 3 plakken</option></select>
+              </div>
               <label><span id="cake-quantity-label">Aantal cakes</span><input name="quantity" type="number" min="1" max="20" step="1" value="1" aria-describedby="cake-quantity-note" required></label>
             </div>
           <p id="cake-quantity-note" aria-live="polite">Maximaal 20 per samenstelling.</p>
           </fieldset>
           <div class="cake-order">
             <div><p class="eyebrow">Totaal voor deze keuze</p><output id="cake-price">€ 24,00</output></div>
-            <button class="button">In mijn mandje <span aria-hidden="true">↗</span></button>
+            <button id="cake-submit" class="button" type="submit">In mijn mandje <span aria-hidden="true">↗</span></button>
           </div>
           <p id="cake-message" role="status"></p>
         </form>

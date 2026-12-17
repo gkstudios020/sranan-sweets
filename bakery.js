@@ -740,13 +740,16 @@ function initCakeForm() {
     const recipe = cakeRecipe(values);
     if (!recipe) {
       message.textContent = 'Kies het beslag en de soort cake.';
+      const missing = !values.base ? 'base' : 'style';
+      const firstChoice = form.querySelector(`[data-choices="${missing}"] button[data-choice]:not([data-clear])`);
+      firstChoice?.focus();
       return;
     }
     if (recipe.base === 'glutenfree') {
       message.textContent = 'Glutenvrij is op aanvraag. Neem vooraf contact op over de bereiding.';
       return;
     }
-    const button = form.querySelector('button');
+    const button = $('cake-submit');
     button.disabled = true;
     try {
       await withOrderLock(() => {

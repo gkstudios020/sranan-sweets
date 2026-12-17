@@ -30,6 +30,76 @@ if (Object.hasOwn(cakeOptions.style, presetStyle)) {
 }
 if (new URLSearchParams(location.search).get('formaat') === 'plakken') form.elements.size.value = 'slices';
 
+const choiceTitles = {
+  none: 'Geen',
+  plain: 'Geen',
+  vanilla: 'Crème',
+  rose: 'Roze',
+  cocoa: 'Chocolade',
+  lilac: 'Lila',
+  mint: 'Mintgroen',
+  birthday: 'Verjaardag',
+  chocolate: 'Chocolade'
+};
+
+function activateChoiceButtons(group) {
+  const name = group.dataset.choices;
+  const source = group.querySelector('select');
+  const label = group.querySelector('label');
+  const buttons = document.createElement('div');
+  buttons.className = 'recipe-buttons';
+  buttons.setAttribute('role', 'group');
+  buttons.setAttribute('aria-labelledby', label.id);
+  const options = [...source.options];
+  const empty = options.find(option => ['', 'none', 'plain'].includes(option.value));
+  for (const option of options) {
+    const button = document.createElement('button');
+    const clearing = option === empty;
+    button.type = 'button';
+    button.className = 'recipe-choice-button';
+    button.dataset.choice = option.value;
+    if (clearing) button.dataset.clear = '';
+    button.setAttribute('aria-label', clearing && option.value === '' ? 'Geen ' + label.textContent.toLowerCase() : option.textContent);
+    button.disabled = option.disabled;
+    const icon = document.createElement('span');
+    icon.className = 'choice-icon';
+    icon.dataset.icon = name;
+    icon.dataset.value = option.value;
+    icon.setAttribute('aria-hidden', 'true');
+    const title = document.createElement('span');
+    title.textContent = clearing ? 'Geen' : (choiceTitles[option.value] ?? option.textContent);
+    button.append(icon, title);
+    buttons.append(button);
+  }
+
+  function showSelected() {
+    for (const button of buttons.children) {
+      button.setAttribute('aria-pressed', String(source.value === button.dataset.choice));
+    }
+  }
+
+  buttons.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const next = empty && source.value === button.dataset.choice ? empty.value : button.dataset.choice;
+    if (next === source.value) return;
+    source.value = next;
+    source.dispatchEvent(new Event('input', { bubbles: true }));
+    source.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  source.addEventListener('change', showSelected);
+  form.addEventListener('reset', () => queueMicrotask(showSelected));
+  // The source stays in the form so the preview, prices and cart read the same value.
+  source.required = false;
+  source.hidden = true;
+  label.removeAttribute('for');
+  group.classList.add('has-choice-buttons');
+  group.append(buttons);
+  showSelected();
+}
+
+document.querySelectorAll('[data-choices]').forEach(activateChoiceButtons);
+
 function arrangePreview() {
   const compact = compactViewport.matches;
   layout.classList.toggle('has-compact-preview', compact);
@@ -52,9 +122,6 @@ function selections() {
   visualName.textContent = values.style
     ? form.elements.style.selectedOptions[0].textContent
     : 'Jouw cake';
-  document.querySelectorAll('[data-icon]').forEach(icon => {
-    icon.dataset.value = values[icon.dataset.icon];
-  });
   const size = customSize(values.size);
   stage.style.setProperty('--cake-scale', size.scale);
   stage.dataset.style = values.style;
@@ -94,7 +161,10 @@ function updateQuantity() {
     : count + (count === 1 ? ' cake' : ' cakes');
   viewer?.setQuantity(count);
 }
-form.addEventListener('change', selections);
+form.addEventListener('change', () => {
+  document.querySelector('#cake-message').textContent = '';
+  selections();
+});
 form.elements.quantity.addEventListener('input', updateQuantity);
 kitchenMood.addEventListener('change', () => viewer?.setAtmosphere(kitchenMood.value));
 steam.oninput = () => {
@@ -149,7 +219,7 @@ async function loadPreview() {
     film.hidden = false;
     depth.hidden = false;
     steam.closest('label').hidden = false;
-    kitchenMood.closest('label').hidden = false;
+    document.querySelector('#kitchen-lighting').hidden = false;
     viewer.setAtmosphere(kitchenMood.value);
     viewer.setSteam(Number(steam.value) / 100);
     mount.tabIndex = 0;

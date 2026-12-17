@@ -36,7 +36,7 @@
     } catch {}
   }
 
-  function apply(initial = false) {
+  function apply() {
     if (preferences.automatic && (!visit || visit.until <= Date.now() ||
         !names.includes(visit.palette) || !Number.isFinite(visit.until))) {
       visit = { palette: differentFrom(preferences.palette), until: Date.now() + interval };
@@ -45,10 +45,10 @@
     }
     const palette = preferences.palette;
     document.documentElement.dataset.palette = palette;
-    if (!initial) {
-      menu.value = palette;
-      automatic.checked = preferences.automatic;
+    for (const swatch of swatches) {
+      swatch.setAttribute('aria-pressed', String(swatch.dataset.theme === palette));
     }
+    automatic.checked = preferences.automatic;
     clearTimeout(timer);
     if (preferences.automatic) timer = setTimeout(() => apply(), Math.max(0, visit.until - Date.now()));
   }
@@ -70,19 +70,25 @@
       <button type="submit" class="close" aria-label="Sluiten">×</button>
     </form>
     <div class="palette-control-panel">
-      <label>Kleurenpalet <select>${names.map(name => `<option value="${name}">${colorChoices[name]}</option>`).join('')}</select></label>
+      <div class="palette-swatches" role="group" aria-label="Kleurenpalet">
+        ${names.map(name => `<button type="button" class="palette-swatch" data-theme="${name}" aria-pressed="false">
+          <span class="palette-disc" aria-hidden="true"></span><span>${colorChoices[name]}</span>
+        </button>`).join('')}
+      </div>
       <label class="check"><input type="checkbox"> Wissel bij een nieuw bezoek en elk halfuur</label>
     </div>`;
   document.body.appendChild(dialog);
   trigger.onclick = () => dialog.showModal();
-  const menu = dialog.querySelector('select');
+  const swatches = dialog.querySelectorAll('.palette-swatch');
   const automatic = dialog.querySelector('input');
-  menu.onchange = () => {
-    preferences = { automatic: false, palette: menu.value };
-    visit = null;
-    store();
-    apply();
-  };
+  for (const swatch of swatches) {
+    swatch.addEventListener('click', () => {
+      preferences = { automatic: false, palette: swatch.dataset.theme };
+      visit = null;
+      store();
+      apply();
+    });
+  }
   automatic.onchange = () => {
     preferences.automatic = automatic.checked;
     visit = null;
