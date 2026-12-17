@@ -13,15 +13,16 @@ const params = new URLSearchParams(location.search);
 const order = read().orders.find(entry => entry.id === params.get('order'));
 const savedRow = order?.rows[Number(params.get('cake'))];
 const savedCake = savedRow?.recipe;
-const filmSize = customSize(savedRow?.size);
-const recipe = (savedCake && cakeRecipe(savedCake)) || demo;
+const configured = cakeRecipe(Object.fromEntries(params));
+const filmSize = customSize(configured ? params.get('size') : savedRow?.size);
+const recipe = configured || (savedCake && cakeRecipe(savedCake)) || demo;
 const recipeName = cakeOptions.style[recipe.style];
 const finish = ['icing', 'topping', 'candles'].flatMap(key => recipe[key] === 'none' ? [] : [cakeOptions[key][recipe[key]]]);
 shots[2].description = finish.length ? 'De afwerking van je ' + recipeName.toLowerCase() + ' met ' + new Intl.ListFormat('nl').format(finish).toLowerCase() + '.' : 'Je ' + recipeName.toLowerCase() + ' blijft puur, zonder glazuur of topping.';
 const $film = id => document.getElementById(id);
-$film('film-intro').textContent = savedCake
-  ? recipeName + ' · ' + (savedRow.size === 0 ? 'Standaard' : filmSize.name) + ' · testbestelling ' + order.id + '.'
-  : recipeName + ' · voorbeeld van de keukenfilm.';
+$film('film-intro').textContent = configured || savedCake
+  ? recipeName + ' · ' + (savedRow?.size === 0 ? 'Standaard' : filmSize.name) + '.'
+  : recipeName + ' · een kijkje in de keuken.';
 const mount = $film('film-canvas');
 const playButton = $film('film-play');
 const progress = $film('film-progress');
@@ -80,7 +81,7 @@ chapters.forEach((button, index) => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && frame) pause(); });
 showTime(0);
 try {
-  const THREE = await import('./three.module.min.js');
+  const THREE = await import('./vendor/three/three.module.min.js');
   viewer = createFilm(THREE);
   playButton.hidden = false;
   progress.hidden = false;

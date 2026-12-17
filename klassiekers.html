@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Bekijk de Surinaamse cakes van Sranan Sweets, van Bojo tot Pandanspekkoek. Sorteer op naam of filter op beginletter en dieet.">
+  <link rel="canonical" href="https://gkstudios020.github.io/sranan-sweets/klassiekers.html">
+  <title>Surinaamse klassiekers · Sranan Sweets</title>
+  <link rel="icon" href="assets/sranan-sweets.svg"><link rel="stylesheet" href="style.css?v=assortiment">
+  <link rel="stylesheet" href="site-palette.css?v=voet">
+  <script src="cake-options.js?v=assortiment" defer></script><script src="bakery.js?v=assortiment" defer></script>
+  <script src="site-palette.js?v=voet" defer></script><script src="cake-maker-menu.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Naar inhoud</a>
+<div class="notice"><a href="afhalen.html">Alleen afhalen op afspraak</a></div>
+<header class="shop-header">
+  <a class="brand" href="index.html"><img src="assets/sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
+  <nav aria-label="Hoofdnavigatie">
+    <a href="klassiekers.html" aria-current="page">Surinaamse klassiekers</a>
+    <a href="plakken.html">Per drie plakken</a>
+    <a href="cake.html">Maak je eigen cake</a>
+    <a href="cake-maker.html" data-cake-maker-menu hidden>Cake Maker</a>
+    <a href="index.html#verhaal">Ons verhaal</a>
+  </nav>
+  <button id="bag" type="button">Mandje <span id="count">0</span></button>
+</header>
+<main class="wrap catalog-page" id="main">
+  <h1>Surinaamse <em>klassiekers.</em></h1>
+  <p>Kies een cake of bestel <a href="plakken.html">per drie plakken</a>. Heb je een allergie of dieetwens? Bekijk de informatie bij het product of <a href="index.html#contact">vraag het de bakkerij vóór je bestelt</a>.</p>
+  <div class="catalog-controls">
+    <label>Sorteren <select id="sort-products"><option value="">Standaard</option><option value="az">Naam A–Z</option><option value="za">Naam Z–A</option><option value="price">Prijs laag–hoog</option></select></label>
+    <label>Begint met <select id="initial-filter"><option value="">Alle letters</option></select></label>
+    <label>Dieet <select id="diet-filter"><option value="">Alle producten</option><option value="vegan">Vegan (bevestigd)</option><option value="vegetarian">Vegetarisch (bevestigd)</option><option value="glutenFree">Glutenvrij (bevestigd)</option></select></label>
+    <label class="check catalog-available"><input type="checkbox" id="available-filter"> Alleen beschikbaar</label>
+  </div>
+  <p id="catalog-count" class="note" role="status"></p>
+  <div id="products" class="grid"></div>
+  <noscript><ul><li><a href="product-keksi.html">Keksi</a></li><li><a href="product-gele-cake.html">Gele cake</a></li><li><a href="product-viadu.html">Viadu</a></li><li><a href="product-bojo.html">Bojo</a></li><li><a href="product-ananascake.html">Ananascake</a></li><li><a href="product-allakondre.html">Allakondre-cake</a></li><li><a href="product-pandanspekkoek.html">Pandanspekkoek</a></li><li><a href="product-pruimencake.html">Pruimencake</a></li><li><a href="product-kokoscake.html">Kokoscake</a></li><li><a href="product-gembercake.html">Gembercake</a></li><li><a href="product-karamelcake.html">Karamelcake</a></li><li><a href="product-marmercake.html">Marmercake</a></li></ul></noscript>
+</main>
+<footer class="shop-footer"><span>Sranan Sweets</span><a href="index.html">Naar de homepage</a><a href="afhalen.html">Afhaalinformatie</a><a href="index.html#contact">Contact</a></footer>
+<dialog id="product" aria-label="Productdetails"></dialog><dialog id="cart" aria-label="Winkelmandje"></dialog><div id="feedback" role="status"></div>
+</body>
+</html>

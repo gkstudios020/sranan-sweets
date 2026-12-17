@@ -15,20 +15,7 @@ const dateLabel = day => new Date(day + 'T12:00:00').toLocaleDateString('nl-NL',
 });
 
 const defaults = {
-  products: [
-    { id: 'keksi', name: 'Keksi', color: '#794531', price: 1800, active: true },
-    { id: 'gele-cake', name: 'Gele Cake', color: '#8a551d', price: 1600, active: true },
-    { id: 'viadu', name: 'Viadu', color: '#48543a', price: 2200, active: true },
-    { id: 'bojo', name: 'Bojo', color: '#8a493b', price: 1900, active: true },
-    { id: 'ananascake', name: 'Ananascake', color: '#946034', price: 1950, active: true },
-    { id: 'allakondre', name: 'Allakondre-cake', color: '#955761', price: 2250, active: true },
-    { id: 'pandanspekkoek', name: 'Pandanspekkoek', color: '#626748', price: 2300, active: true },
-    { id: 'pruimencake', name: 'Pruimencake', color: '#714a43', price: 2150, active: true },
-    { id: 'kokoscake', name: 'Kokoscake', color: '#927747', price: 1950, imageExtension: 'jpg', active: true },
-    { id: 'gembercake', name: 'Gembercake', color: '#995b37', price: 2050, imageExtension: 'jpg', active: true },
-    { id: 'karamelcake', name: 'Karamelcake', color: '#9b6039', price: 2200, imageExtension: 'jpg', active: true },
-    { id: 'marmercake', name: 'Marmercake', color: '#5d6448', price: 2100, imageExtension: 'jpg', active: true }
-  ],
+  products: shopProducts,
   orders: [], inquiries: [], subscribers: [], cart: [], discounts: [],
   settings: { limit: 8, lead: 2, closed: [], paused: false }
 };
@@ -47,36 +34,50 @@ function read() {
 function write(state) {
   localStorage.setItem(key, JSON.stringify(state));
 }
-const sizes = [{ name: 'Standaard', extra: 0 }, { name: 'Groot', extra: 800 }];
+const sizes = shopSizes;
 const statuses = ['Betaald · nieuw', 'In voorbereiding', 'Klaar voor afhalen', 'Afgerond', 'Geannuleerd'];
-const times = ['11:00–12:00', '14:00–15:00'];
-const units = rows => rows.reduce((total, row) => total + row.quantity, 0);
-function orderSize(row) {
-  if (!row.recipe || typeof row.size === 'number') return sizes[row.size];
-  return customSize(row.size);
-}
+const units = rows => rows.reduce((total, row) => total + row.quantity * (row.size === 'slices' ? slicesPerPack : 1), 0);
 const format = row => orderSize(row).name;
-
-function availability(state, quantity) {
-  if (state.settings.paused || quantity < 1) return [];
-  return Array.from({ length: 21 }, (_, index) => dateKey(state.settings.lead + index)).filter(day => {
-    const reserved = state.orders
-      .filter(order => order.day === day && order.status !== 'Geannuleerd')
-      .reduce((total, order) => total + units(order.rows), 0);
-    return !state.settings.closed.includes(day) && reserved + quantity <= state.settings.limit;
-  });
-}
+let planning = null;
 
 function cartRows(state) {
+  const products = state.products.map(item => planning?.unavailable.includes(item.id) ? { ...item, active: false } : item);
   return state.cart.flatMap(line => {
-    const recipe = line.id === customCake.id && line.recipe ? cakeRecipe(line.recipe) : null;
-    const product = recipe
-      ? { ...customCake, name: cakeOptions.style[recipe.style] + ' op maat', active: true }
-      : state.products.find(entry => entry.id === line.id);
-    return product?.active ? [{
-      ...line, ...(recipe ? { recipe } : {}), name: product.name, price: product.price + orderSize(line).extra
-    }] : [];
+    const product = lineProduct(line, products);
+    return product ? [{ ...product, quantity: orderQuantity(line.quantity) }] : [];
   });
+}
+
+async function shopApi(path, body) {
+  const response = await fetch('api/' + path, body === undefined ? { cache: 'no-store' } : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) {
+    const error = new Error(result?.message || 'Online bestellen is momenteel gesloten.');
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
+function rushLink(email, day, rows) {
+  const summary = rows.map(row => row.quantity + ' × ' + row.name + ' · ' + format(row)).join('\n');
+  const message = 'Hallo Sranan Sweets,\n\nIs mijn bestelling mogelijk op ' + (day || 'de volgende datum: ') +
+    '?\n\n' + summary + '\n\nMijn telefoonnummer: ';
+  return 'mailto:' + encodeURIComponent(email).replace(/%40/g, '@') + '?subject=' +
+    encodeURIComponent('Spoedaanvraag Sranan Sweets') + '&body=' + encodeURIComponent(message);
+}
+
+function contactInfo(info) {
+  const contact = $('bakery-contact');
+  if (contact && info.email) {
+    const link = document.createElement('a');
+    link.className = 'button';
+    link.href = 'mailto:' + encodeURIComponent(info.email).replace(/%40/g, '@');
+    link.textContent = 'Mail de bakkerij';
+    contact.replaceChildren(link);
+  }
 }
 
 function dialogTitle(title) {
@@ -89,21 +90,108 @@ function show(dialog, html) {
 }
 
 function productPhoto(product) {
-  return 'product-' + product.id + '.' + (product.imageExtension || 'webp');
+  return 'assets/product-' + product.id + '.' + (product.imageExtension || 'webp');
+}
+
+const dietLabels = { vegan: 'Vegan', vegetarian: 'Vegetarisch', glutenFree: 'Glutenvrij' };
+const catalogNameOrder = new Intl.Collator('nl-NL', { sensitivity: 'base' });
+const firstLetter = name => name.trim().charAt(0).toLocaleUpperCase('nl-NL');
+
+function dietaryInfo(id) {
+  const product = shopProducts.find(item => item.id === id);
+  const info = product?.dietary;
+  return info?.verified === true ? info : null;
+}
+
+function dietNames(info) {
+  return info ? Object.entries(dietLabels).filter(([key]) => info[key] === true).map(([, label]) => label) : [];
+}
+
+function renderProductDiet(id) {
+  const info = dietaryInfo(id);
+  const details = document.querySelector('[data-product-diet]');
+  if (!info || !details) return;
+  const labels = dietNames(info);
+  const facts = [
+    labels.length ? ['Dieetinformatie', labels.join(', ')] : null,
+    info.ingredients?.length ? ['Ingrediënten', info.ingredients.join(', ')] : null,
+    info.allergens?.length ? ['Bevat', info.allergens.join(', ')] : null,
+    info.crossContact ? ['Kruisbesmetting', info.crossContact] : null
+  ].filter(Boolean);
+  if (!facts.length) return;
+  details.innerHTML = facts.map(([key, value]) => `<p><strong>${key}</strong> · ${escapeHtml(value)}</p>`).join('');
+  details.hidden = false;
+}
+
+function initCatalogFilters() {
+  const letter = $('initial-filter');
+  const sort = $('sort-products');
+  const diet = $('diet-filter');
+  const available = $('available-filter');
+  const fields = [['letter', letter], ['sortering', sort], ['dieet', diet], ['beschikbaar', available]];
+  if (letter) {
+    const letters = [...new Set(read().products.map(product => firstLetter(product.name)).filter(Boolean))].sort(catalogNameOrder.compare);
+    for (const name of letters) letter.add(new Option(name, name));
+  }
+  function restoreFilters() {
+    const params = new URLSearchParams(location.search);
+    for (const [key, field] of fields) {
+      if (!field) continue;
+      if (field.type === 'checkbox') field.checked = params.get(key) === '1';
+      else field.value = [...field.options].some(option => option.value === params.get(key)) ? params.get(key) : '';
+    }
+    renderProducts();
+  }
+  for (const [, control] of fields) {
+    control?.addEventListener('change', () => {
+      const url = new URL(location.href);
+      for (const [key, field] of fields) {
+        if (!field) continue;
+        const value = field.type === 'checkbox' ? (field.checked ? '1' : '') : field.value;
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      history.replaceState(null, '', url);
+      renderProducts();
+    });
+  }
+  restoreFilters();
+  addEventListener('popstate', restoreFilters);
 }
 
 function renderProducts() {
   const state = read();
-  let products = state.products.slice();
-  if ($('filter').value === 'available') products = products.filter(product => product.active);
-  if ($('filter').value === 'price') products.sort((a, b) => a.price - b.price);
-  $('products').innerHTML = products.map(product => `
+  const grid = $('products');
+  const sliced = grid.hasAttribute('data-slices');
+  const unitPrice = product => sliced ? packPrice(product.price) : product.price;
+  const letter = $('initial-filter')?.value;
+  const diet = $('diet-filter')?.value;
+  const sort = $('sort-products')?.value;
+  let products = state.products.map(product => planning?.unavailable.includes(product.id)
+    ? { ...product, active: false } : product);
+  if ($('available-filter')?.checked) products = products.filter(product => product.active);
+  if (letter) products = products.filter(product => firstLetter(product.name) === letter);
+  if (diet) products = products.filter(product => dietaryInfo(product.id)?.[diet] === true);
+  if (sort === 'price') products.sort((a, b) => unitPrice(a) - unitPrice(b));
+  if (sort === 'az') products.sort((a, b) => catalogNameOrder.compare(a.name, b.name));
+  if (sort === 'za') products.sort((a, b) => catalogNameOrder.compare(b.name, a.name));
+  if ($('catalog-count')) $('catalog-count').textContent = products.length + (products.length === 1 ? ' product' : ' producten');
+  grid.innerHTML = products.map(product => {
+    const labels = dietNames(dietaryInfo(product.id));
+    return `
     <article class="card">
       <button class="tile product-photo" data-product="${product.id}" style="--tile:${product.color}" aria-label="Bekijk ${escapeHtml(product.name)}"><img src="${productPhoto(product)}" width="620" height="620" loading="lazy" decoding="async" alt=""></button>
       <h3>${escapeHtml(product.name)}</h3>
-      <p class="note">${product.active ? 'Vanaf ' + money(product.price) : 'Tijdelijk niet beschikbaar'}</p>
-      <a class="text-button" href="product-${product.id}.html">Over ${escapeHtml(product.name)} ↗</a>
-    </article>`).join('') || '<p>Er zijn momenteel geen beschikbare producten.</p>';
+      <p class="note">${product.active ? (sliced ? 'Per 3 plakken · ' : 'Vanaf ') + money(unitPrice(product)) : 'Tijdelijk niet beschikbaar'}</p>
+      ${labels.length ? `<p class="diet-note">${escapeHtml(labels.join(' · '))}</p>` : ''}
+      <a class="diet-note" href="product-${product.id}.html#allergenen" aria-label="Ingrediënten en allergenen van ${escapeHtml(product.name)}">Ingrediënten en allergenen</a>
+      ${sliced
+        ? `<button class="button" type="button" data-product="${product.id}" ${product.active ? '' : 'disabled'}>Kies je plakken</button>`
+        : `<a class="text-button" href="product-${product.id}.html">Over ${escapeHtml(product.name)} ↗</a>`}
+    </article>`;
+  }).join('') || `<p class="no-products">${diet
+    ? 'Voor deze keuze zijn geen producten met bevestigde dieetinformatie gevonden. <a href="index.html#contact">Vraag het de bakkerij</a>.'
+    : 'Geen producten met deze filters.'}</p>`;
   renderCount(state);
 }
 
@@ -114,19 +202,31 @@ function renderCount(state = read()) {
 function showProduct(id) {
   const product = read().products.find(entry => entry.id === id);
   const style = productCakeStyles[id];
+  const sliced = $('products')?.hasAttribute('data-slices');
+  const available = product.active && !planning?.unavailable.includes(id);
   show($('product'), dialogTitle(product.name) + `
-    <img class="detail-art" src="${productPhoto(product)}" width="620" height="620" alt="Conceptbeeld van ${escapeHtml(product.name)}"><p class="note">Voorbeeldproduct. Ingrediënten, allergenen, bewaring, houdbaarheid en porties wachten op goedkeuring.</p>
-    ${style ? `<p><a href="cake.html?soort=${style}">Pas deze cake aan in 3D ↗</a></p>` : ''}
+    <img class="detail-art" src="${productPhoto(product)}" width="620" height="620" alt="${escapeHtml(product.name)}"><p class="note">Serveersuggestie. <a href="product-${id}.html#allergenen">Ingrediënten en allergenen</a> · <a href="afhalen.html">Afhaalinformatie</a></p>
+    ${style ? `<p><a href="cake.html?soort=${style}${sliced ? '&amp;formaat=plakken' : ''}">Pas deze cake aan in 3D ↗</a></p>` : ''}
     <form id="add"><div class="fields">
-    <label>Formaat<select name="size">${sizes.map((size, index) => `<option value="${index}">${size.name} · ${money(product.price + size.extra)}</option>`).join('')}</select></label>
-    <label>Aantal<input name="quantity" type="number" min="1" max="20" value="1" required></label>
-    </div><button class="button" ${product.active ? '' : 'disabled'}>${product.active ? 'In mijn mandje' : 'Tijdelijk niet beschikbaar'}</button><p role="status"></p></form>`);
-  $('add').onsubmit = event => {
+    <label>Formaat<select name="size">${sliced ? '' : sizes.map((size, index) => `<option value="${index}">${size.name} · ${money(product.price + size.extra)}</option>`).join('')}
+    <option value="slices">Per 3 plakken · ${money(packPrice(product.price))}</option></select></label>
+    <label><span id="product-quantity-label">Aantal</span><input name="quantity" type="number" min="1" max="20" step="1" value="1" required></label>
+    </div><button class="button" ${available ? '' : 'disabled'}>${available ? 'In mijn mandje' : 'Tijdelijk niet beschikbaar'}</button><p role="status"></p></form>`);
+  const add = $('add');
+  function labelQuantity() {
+    $('product-quantity-label').textContent = add.elements.size.value === 'slices' ? 'Aantal doosjes (3 plakken)' : 'Aantal cakes';
+  }
+  add.elements.size.onchange = labelQuantity;
+  add.elements.quantity.oninput = () => {
+    if (add.elements.quantity.value !== '') add.elements.quantity.value = orderQuantity(add.elements.quantity.value);
+  };
+  labelQuantity();
+  add.onsubmit = event => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const state = read();
-    if (!state.products.find(entry => entry.id === id)?.active) return showProduct(id);
-    const size = Number(data.get('size'));
+    if (!state.products.find(entry => entry.id === id)?.active || planning?.unavailable.includes(id)) return showProduct(id);
+    const size = data.get('size') === 'slices' ? 'slices' : Number(data.get('size'));
     const quantity = Number(data.get('quantity'));
     if (!addCartLine(state, { id, size, quantity })) {
       event.currentTarget.querySelector('[role=status]').textContent = 'Kies maximaal 20 stuks per formaat.';
@@ -159,21 +259,6 @@ function discountState(discount) {
   return 'Actief';
 }
 
-function quoteDiscount(state, code, subtotal) {
-  if (!code) return { amount: 0 };
-  const entry = state.discounts.find(record => record.code === code);
-  const status = entry ? discountState(entry) : '';
-  if (status === 'Actief') {
-    return { entry, amount: Math.round(subtotal * entry.percent / 100) };
-  }
-  const message = {
-    'Gebruikt': 'Deze kortingscode is al gebruikt.',
-    'Verlopen': 'Deze kortingscode is verlopen.',
-    'Ingetrokken': 'Deze kortingscode is ingetrokken.'
-  }[status] || 'Deze kortingscode is onbekend.';
-  return { amount: 0, message };
-}
-
 function withOrderLock(action) {
   return navigator.locks ? navigator.locks.request(key, action) : action();
 }
@@ -181,147 +266,210 @@ function withOrderLock(action) {
 function showCart(previous = {}, coupon = {}, checkoutMessage = '') {
   const state = read();
   const rows = cartRows(state);
-  const days = availability(state, units(rows));
-  const subtotal = rows.reduce((sum, row) => sum + row.quantity * row.price, 0);
-  let applied = coupon.applied ?? '';
-  let quote = quoteDiscount(state, applied, subtotal);
-  const notice = coupon.message || quote.message || '';
-  if (quote.message) applied = '';
+  const localTotal = rows.reduce((sum, row) => sum + row.quantity * row.price, 0);
+  const lines = rows.map(({ id, size, quantity, recipe }) => ({ id, size, quantity, ...(recipe && { recipe }) }));
+  const orderId = globalThis.crypto?.randomUUID?.();
+  let activeCode = coupon.applied || '';
+  let quote = null;
+  let busy = false;
+
   show($('cart'), dialogTitle('Je mandje') + (rows.length ? `
-    <div id="items">${rows.map((row, index) => `<div class="item"><div><strong>${escapeHtml(row.name)}</strong><br><span class="note">${format(row)} · ${money(row.price)}</span>
+    <div id="items">${rows.map((row, index) => `<div class="item"><div><strong>${escapeHtml(row.name)}</strong><br>
+    <span class="note">${row.size === 'slices' ? row.quantity * slicesPerPack + ' plakken · ' : ''}${format(row)} · ${money(row.price)}</span>
     ${row.recipe ? `<p class="note recipe-note">${escapeHtml(cakeDescription(row.recipe))}</p>` : ''}</div>
-    <label>Aantal<input type="number" data-row="${index}" min="1" max="20" value="${row.quantity}" aria-label="Aantal ${escapeHtml(row.name)} ${format(row)}"></label>
+    <label>${row.size === 'slices' ? 'Doosjes' : 'Aantal'}<input type="number" data-row="${index}" min="1" max="20" step="1" value="${row.quantity}" aria-label="Aantal ${escapeHtml(row.name)} ${format(row)}"></label>
     <button class="text-button" data-remove="${index}">Verwijder</button></div>`).join('')}</div>
-    <form class="discount-box" id="discount-check">
+    <form class="discount-box" id="discount-check" hidden>
       <label for="checkout-code">Ik heb een kortingscode</label>
-      <div class="discount-entry"><input id="checkout-code" maxlength="24" autocomplete="off" spellcheck="false" value="${escapeHtml(coupon.typed ?? applied)}"><button class="button">Toepassen</button></div>
-      <p class="note" id="discount-feedback" role="status">${escapeHtml(notice)}</p>
+      <div class="discount-entry"><input id="checkout-code" maxlength="24" autocomplete="off" spellcheck="false" value="${escapeHtml(coupon.typed ?? activeCode)}"><button class="button">Toepassen</button></div>
+      <p class="note" id="discount-feedback" role="status"></p>
     </form>
     <dl id="cart-costs" class="cart-costs" aria-label="Bestelbedrag"></dl>
-    ${days.length ? `<form id="checkout"><div class="fields">
-    <label>Afhaaldatum<select name="day">${days.map(day => `<option value="${day}">${dateLabel(day)}</option>`).join('')}</select></label>
-    <label>Tijdvak<select name="time">${times.map(time => `<option>${time}</option>`).join('')}</select></label></div>
-    <label>Fictieve naam<input name="name" required maxlength="80"></label><label>Fictief e-mailadres<input name="email" type="email" required maxlength="120"></label>
+    <p class="note">Alleen afhalen op afspraak. <a href="afhalen.html">Bekijk de afhaalinformatie</a>.</p>
+    <div id="availability-message" role="status">Afhaalmomenten laden…</div>
+    <form id="checkout" hidden><div class="fields">
+    <label>Gewenste afhaaldatum<input type="date" name="wanted" required></label>
+    <label>Tijdvak<select name="time" required></select></label></div>
+    <p id="date-feedback" class="note" role="status"></p>
+    <div class="fields"><label>Naam<input name="name" autocomplete="name" required maxlength="80"></label>
+    <label>Telefoonnummer<input name="phone" type="tel" autocomplete="tel" minlength="7" required maxlength="32"></label></div>
+    <label>E-mailadres<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
     <label>Opmerking <textarea name="note" rows="2" maxlength="300"></textarea></label>
-    <button class="button">Simuleer betaling en plaats testorder</button><p role="status">${escapeHtml(checkoutMessage)}</p></form>`
-    : '<p>Er is geen afhaalmoment voor dit mandje. Probeer minder stuks of controleer de planning.</p>'}`
-    : '<p>Je mandje is leeg.</p>'));
+    <label class="check"><input type="checkbox" name="invoice"> Ik wil een factuur aanvragen</label>
+    <p class="note">We gebruiken je gegevens om je bestelling te bevestigen en zo nodig contact op te nemen.</p>
+    <button class="button" disabled>Bestelling plaatsen</button><p class="checkout-feedback" role="status">${escapeHtml(checkoutMessage)}</p></form>
+    <p id="rush-note" class="note" hidden></p>` : '<p>Je mandje is leeg.</p>'));
   if (!rows.length) return;
+  const dialog = $('cart');
   const checkout = $('checkout');
-  updateCosts();
-  $('discount-check').onsubmit = event => {
-    event.preventDefault();
-    const code = discountCode($('checkout-code').value);
-    $('checkout-code').value = code;
-    quote = quoteDiscount(read(), code, subtotal);
-    applied = quote.entry ? code : '';
-    $('discount-feedback').textContent = quote.message || (quote.entry ? code + ' toegepast.' : 'Vul een kortingscode in.');
-    if (checkout) checkout.querySelector('[role=status]').textContent = '';
-    updateCosts();
-  };
+  const feedback = checkout.querySelector('.checkout-feedback');
+  const submit = checkout.querySelector('button');
+  const wanted = checkout.elements.wanted;
+  const discountForm = $('discount-check');
+  const codeField = $('checkout-code');
+  const isCurrent = () => checkout.isConnected && dialog.open;
+  let days = [];
 
   function updateCosts() {
+    const subtotal = quote?.subtotal ?? localTotal;
+    const total = quote?.total ?? localTotal;
+    const deposit = quote?.deposit ?? 0;
     $('cart-costs').innerHTML = `<dt>Subtotaal</dt><dd>${money(subtotal)}</dd>
-      ${quote.entry ? `<dt>Korting (${quote.entry.percent}%)</dt><dd>− ${money(quote.amount)}</dd>` : ''}
-      <dt class="cart-total">Te betalen</dt><dd class="cart-total">${money(subtotal - quote.amount)}</dd>`;
+      ${quote?.discount ? `<dt>Korting</dt><dd>− ${money(quote.discount)}</dd>` : ''}
+      <dt class="cart-total">Totaal</dt><dd class="cart-total">${money(total)}</dd>
+      ${deposit ? `<dt>Aanbetaling</dt><dd>${money(deposit)}</dd><dt>Resterend bij afhalen</dt><dd>${money(total - deposit)}</dd>` : ''}`;
+    submit.textContent = deposit ? 'Naar aanbetaling' : 'Bestelling plaatsen';
+    submit.disabled = busy || !quote || !days.includes(wanted.value);
   }
-
-  if (checkout) {
-    for (const [field, value] of Object.entries(previous)) {
-      const control = checkout.elements.namedItem(field);
-      if (control && (control.tagName !== 'SELECT' || Array.from(control.options).some(option => option.value === value))) control.value = value;
+  function showRush() {
+    const note = $('rush-note');
+    note.hidden = !planning?.email;
+    if (note.hidden) return;
+    const link = document.createElement('a');
+    link.href = rushLink(planning.email, wanted.value, rows);
+    link.textContent = 'Mail voor spoed';
+    note.replaceChildren(link, ' · ' + planning.rushPercent + '% toeslag als de bakkerij je aanvraag aanneemt.');
+  }
+  function updateDate() {
+    const message = $('date-feedback');
+    message.replaceChildren();
+    if (wanted.value && !days.includes(wanted.value)) {
+      const next = days.find(day => day > wanted.value);
+      message.append('Op ' + dateLabel(wanted.value) + ' kan deze bestelling niet worden afgehaald.');
+      if (next) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'text-button';
+        button.textContent = 'Kies ' + dateLabel(next);
+        button.onclick = () => { wanted.value = next; updateDate(); };
+        message.append(' ', button);
+      }
     }
-    checkout.onsubmit = async event => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const data = Object.fromEntries(new FormData(form));
-      const button = form.querySelector('button');
-      const typed = $('checkout-code').value;
-      const pendingCode = discountCode(typed);
-      const feedback = form.querySelector('[role=status]');
-      if (pendingCode && pendingCode !== applied) {
-        feedback.textContent = 'Pas de ingevulde kortingscode toe of maak het veld leeg.';
-        $('checkout-code').focus();
+    showRush();
+    updateCosts();
+  }
+  async function refreshQuote(code) {
+    const next = await shopApi('offerte', { lines, code });
+    if (!isCurrent()) return;
+    quote = next;
+    activeCode = code;
+    updateCosts();
+  }
+  updateCosts();
+  void (async () => {
+    try {
+      const info = await shopApi('planning');
+      if (!isCurrent()) return;
+      planning = info;
+      contactInfo(info);
+      days = info.days;
+      showRush();
+      const message = $('availability-message');
+      if (!info.open || !days.length) {
+        message.textContent = info.open ? 'De afhaalagenda is vol.' : 'Online bestellen is momenteel gesloten.';
         return;
       }
-      button.disabled = true;
-      const place = () => {
-        const latest = read();
-        const current = cartRows(latest);
-        if (JSON.stringify(current) !== JSON.stringify(rows) || !availability(latest, units(current)).includes(data.day)) {
-          showCart(data, { applied, typed }, 'Het mandje of de planning is gewijzigd. Controleer je bestelling.');
-          return;
-        }
-        const currentQuote = quoteDiscount(latest, pendingCode, subtotal);
-        if (currentQuote.message) {
-          showCart(data, { typed, message: currentQuote.message }, 'Controleer het bijgewerkte totaal voordat je afrekent.');
-          return;
-        }
-        if (currentQuote.amount !== quote.amount) {
-          showCart(data, { applied: pendingCode, typed }, 'Het totaal is gewijzigd. Controleer het voordat je afrekent.');
-          return;
-        }
-        const order = {
-          ...data, rows: current, price: subtotal - currentQuote.amount,
-          id: 'SS-' + (1001 + latest.orders.length), status: statuses[0]
-        };
-        if (currentQuote.entry) {
-          order.discount = { code: pendingCode, amount: currentQuote.amount };
-          currentQuote.entry.orderId = order.id;
-        }
-        latest.orders.push(order);
-        latest.cart = [];
-        write(latest);
-        const kitchenRows = current.map((row, index) => ({ row, index })).filter(item => item.row.recipe);
-        const kitchenNote = kitchenRows.length ? `
-          <section class="kitchen-ticket" aria-label="Bakbriefje voor de keuken">
-            <h4>Bakbriefje voor de keuken</h4>
-            <ul>${kitchenRows.map(({ row, index }) => `<li><strong>${row.quantity} × ${escapeHtml(row.name)} · ${format(row)}</strong>
-              <br>${escapeHtml(cakeDescription(row.recipe))}
-              <br><a href="keukenfilm.html?order=${encodeURIComponent(order.id)}&amp;cake=${index}">Bekijk hoe deze cake wordt gemaakt ↗</a></li>`).join('')}</ul>
-          </section>
-          <p>De samenstelling staat op de baklijst voor de gekozen datum. Dit is een testbestelling.</p>`
-          : '<p>De order staat in je lokale dashboard. De betaling is gesimuleerd.</p>';
-        show($('cart'), dialogTitle('Testorder geplaatst') + `<p><strong>${order.id} · ${money(order.price)}</strong></p><p>Afhalen op ${dateLabel(order.day)} · ${order.time}.</p>
-          ${kitchenNote}
-          <a class="button" href="dashboard.html?day=${order.day}">Bekijk in het dashboard ↗</a>`);
-        renderCount();
-      };
-      try {
-        await withOrderLock(place);
-      } catch {
-        feedback.textContent = 'Opslaan lukt niet. Open de demo via de lokale server en probeer opnieuw.';
-        button.disabled = false;
+      message.textContent = info.testMode ? 'Familietest · gebruik je uitgenodigde e-mailadres. Er wordt niets afgeschreven.' : '';
+      wanted.value = previous.wanted || days[0];
+      checkout.elements.time.replaceChildren(...info.times.map(time => new Option(time, time)));
+      for (const field of ['name', 'email', 'phone', 'time', 'note']) {
+        if (previous[field]) checkout.elements[field].value = previous[field];
       }
-    };
-  }
-  $('checkout-code').addEventListener('input', () => {
-    if (!applied || discountCode($('checkout-code').value) === applied) return;
-    applied = '';
-    quote = { amount: 0 };
-    $('discount-feedback').textContent = 'Pas de nieuwe code toe om de korting te berekenen.';
+      checkout.elements.invoice.checked = previous.invoice === 'on';
+      checkout.hidden = false;
+      discountForm.hidden = !info.discounts;
+      try { await refreshQuote(activeCode); }
+      catch (error) {
+        if (!isCurrent()) return;
+        if (!activeCode) throw error;
+        $('discount-feedback').textContent = error.message;
+        await refreshQuote('');
+      }
+      if (isCurrent()) updateDate();
+    } catch (error) {
+      if (isCurrent()) $('availability-message').textContent = error.message;
+    }
+  })();
+  wanted.addEventListener('change', updateDate);
+  discountForm.onsubmit = async event => {
+    event.preventDefault();
+    if (busy) return;
+    const code = discountCode(codeField.value);
+    const notice = $('discount-feedback');
+    busy = true;
     updateCosts();
+    try {
+      await refreshQuote(code);
+      if (isCurrent()) notice.textContent = code ? code + ' toegepast.' : 'Korting verwijderd.';
+    } catch (error) {
+      if (isCurrent()) notice.textContent = error.message;
+    } finally { busy = false; if (isCurrent()) updateCosts(); }
+  };
+  checkout.onsubmit = async event => {
+    event.preventDefault();
+    if (busy || !quote || !days.includes(wanted.value) || !orderId) return;
+    if (discountCode(codeField.value) !== activeCode && !discountForm.hidden) {
+      feedback.textContent = 'Pas de ingevulde kortingscode toe of maak het veld leeg.';
+      codeField.focus();
+      return;
+    }
+    const data = Object.fromEntries(new FormData(checkout));
+    busy = true;
+    updateCosts();
+    try {
+      const order = await shopApi('bestellingen', { ...data, id: orderId, lines, code: activeCode,
+        day: data.wanted, total: quote.total, deposit: quote.deposit });
+      if (order.checkout || order.status === 'confirmed') {
+        try {
+          const latest = read();
+          const submitted = new Map(rows.map(row => [cartKey(row), row.quantity]));
+          latest.cart = latest.cart.flatMap(line => {
+            if (!submitted.has(cartKey(line))) return [line];
+            const quantity = line.quantity - submitted.get(cartKey(line));
+            return quantity > 0 ? [{ ...line, quantity }] : [];
+          });
+          if (order.checkout) sessionStorage.setItem('sranan-pending-order', JSON.stringify({ id: orderId, lines }));
+          write(latest);
+        } catch {
+          // De server heeft de bestelling al verwerkt.
+        }
+        location.assign(order.checkout || 'bestelling.html?order=' + encodeURIComponent(orderId));
+      } else {
+        feedback.textContent = 'De bestelling kon niet worden afgerond. Controleer het afhaalmoment.';
+      }
+    } catch (error) {
+      if (!isCurrent()) return;
+      if (error.status === 409) {
+        showCart(data, { applied: activeCode, typed: codeField.value }, error.message);
+      } else {
+        feedback.textContent = error.message;
+      }
+    } finally { busy = false; if (isCurrent()) updateCosts(); }
+  };
+  $('items').addEventListener('input', event => {
+    if (event.target.dataset.row !== undefined && Number(event.target.value) > maxQuantity) event.target.value = maxQuantity;
   });
   $('items').addEventListener('change', event => {
-    const index = event.target.dataset.row;
-    if (index === undefined) return;
-    if (!event.target.checkValidity()) return event.target.reportValidity();
-    updateRow(index, Number(event.target.value));
+    if (event.target.dataset.row !== undefined && !busy) {
+      if (event.target.value === '') {
+        event.target.value = rows[event.target.dataset.row].quantity;
+        return;
+      }
+      updateRow(Number(event.target.dataset.row), orderQuantity(event.target.value));
+    }
   });
   $('items').addEventListener('click', event => {
-    const index = event.target.dataset.remove;
-    if (index !== undefined) updateRow(index, 0);
+    if (event.target.dataset.remove !== undefined && !busy) updateRow(Number(event.target.dataset.remove), 0);
   });
   function updateRow(index, quantity) {
-    const values = checkout ? Object.fromEntries(new FormData(checkout)) : {};
+    const values = Object.fromEntries(new FormData(checkout));
     const latest = read();
-    const row = rows[index];
-    const line = latest.cart.find(entry => cartKey(entry) === cartKey(row));
+    const line = latest.cart.find(entry => cartKey(entry) === cartKey(rows[index]));
     if (line && quantity) line.quantity = quantity;
     if (line && !quantity) latest.cart = latest.cart.filter(entry => entry !== line);
     write(latest);
     renderCount();
-    showCart(values, { applied, typed: $('checkout-code').value });
+    showCart(values, { applied: activeCode, typed: codeField.value });
   }
 }
 
@@ -338,7 +486,7 @@ function initGift() {
     button.setAttribute('aria-expanded', String(open));
     picture.setAttribute('aria-hidden', String(!open));
     button.innerHTML = open ? 'Sluit het doosje' : 'Open het doosje <span aria-hidden="true">↗</span>';
-    caption.textContent = open ? 'Geopend doosje · verpakkingsconcept' : 'Verpakkingsconcept';
+    caption.textContent = open ? 'Geopend doosje' : 'Cadeaudoosje';
   });
 }
 
@@ -452,18 +600,6 @@ function initDiscounts() {
   });
 }
 
-function handlePublicForms() {
-  $('inquiry').onsubmit = event => {
-    event.preventDefault();
-    const state = read();
-    state.inquiries.push(Object.fromEntries(new FormData(event.target)));
-    write(state);
-    event.target.reset();
-    event.target.querySelector('[role=status]').textContent = 'Testaanvraag bewaard in het lokale dashboard.';
-  };
-
-}
-
 function renderBaking() {
   const state = read();
   const day = $('bake-day').value;
@@ -560,43 +696,44 @@ function renderStore() {
     const state = read();
     const button = $('detail-buy');
     const product = state.products.find(entry => entry.id === button.dataset.product);
-    button.disabled = !product?.active;
-    button.textContent = product?.active ? 'Kies formaat en aantal' : 'Tijdelijk niet beschikbaar';
-    $('detail-price').textContent = product?.active ? 'Demo vanaf ' + money(product.price) : '';
+    const available = product?.active && !planning?.unavailable.includes(product.id);
+    button.disabled = !available;
+    button.textContent = available ? 'Kies formaat en aantal' : 'Tijdelijk niet beschikbaar';
+    $('detail-price').textContent = available ? 'Vanaf ' + money(product.price) : '';
     renderCount(state);
   }
 }
 
 if ($('detail-buy')) {
   $('detail-buy').onclick = event => showProduct(event.currentTarget.dataset.product);
+  renderProductDiet($('detail-buy').dataset.product);
   renderStore();
   addEventListener('storage', event => { if (event.key === key) renderStore(); });
 }
 
 if ($('products')) {
-  $('filter').onchange = renderProducts;
+  initCatalogFilters();
   $('products').onclick = event => {
     const button = event.target.closest('[data-product]');
     if (button) showProduct(button.dataset.product);
   };
-  renderProducts();
-  handlePublicForms();
-  initGift();
   addEventListener('storage', event => {
     if (event.key === key) renderProducts();
   });
 }
+if ($('gift-stage')) initGift();
 if ($('bake-day')) initOffice();
 
 function initCakeForm() {
   const form = $('cake-builder');
   const message = $('cake-message');
   const updatePrice = () => {
-    const size = customSize(form.elements.size.value);
-    const quantity = Number(form.elements.quantity.value);
-    $('cake-price').textContent = money((customCake.price + size.extra) * (quantity >= 1 ? quantity : 1));
+    const size = form.elements.size.value;
+    const unitPrice = size === 'slices' ? packPrice(customCake.price) : customCake.price + customSize(size).extra;
+    $('cake-price').textContent = money(unitPrice * orderQuantity(form.elements.quantity.value));
   };
   form.addEventListener('input', updatePrice);
+  form.addEventListener('change', updatePrice);
   form.onsubmit = async event => {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(form));
@@ -605,19 +742,27 @@ function initCakeForm() {
       message.textContent = 'Kies het beslag en de soort cake.';
       return;
     }
+    if (recipe.base === 'glutenfree') {
+      message.textContent = 'Glutenvrij is op aanvraag. Neem vooraf contact op over de bereiding.';
+      return;
+    }
     const button = form.querySelector('button');
     button.disabled = true;
     try {
       await withOrderLock(() => {
         const state = read();
         const line = { id: customCake.id, size: values.size, quantity: Number(values.quantity), recipe };
+        if (!lineProduct(line, state.products.map(item => planning?.unavailable.includes(item.id) ? { ...item, active: false } : item))) {
+          message.textContent = 'Deze cake is momenteel niet beschikbaar.';
+          return;
+        }
         if (!addCartLine(state, line)) {
           message.textContent = 'Kies maximaal 20 stuks van deze samenstelling.';
           return;
         }
         write(state);
         renderCount(state);
-        message.textContent = 'Je samengestelde cake zit in je mandje.';
+        message.textContent = 'Je keuze zit in je mandje.';
         showCart();
       });
     } catch {
@@ -636,6 +781,12 @@ function initCakeForm() {
 if ($('cake-builder')) initCakeForm();
 
 if ($('bag') && $('cart')) {
+  void shopApi('planning').then(info => {
+    planning = info;
+    contactInfo(info);
+    if ($('products') || $('detail-buy')) renderStore();
+    else renderCount();
+  }).catch(() => {});
   $('bag').onclick = () => showCart();
   renderCount();
   addEventListener('storage', event => { if (event.key === key) renderCount(); });

@@ -18,7 +18,7 @@ dialog{background:var(--light);color:var(--green);border:1px solid var(--line);b
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{body.admin>*{display:none}.admin main{display:block}.admin main>*{display:none}.admin main>#baking{display:block}#baking :is(button,input,label){display:none}}
 .hero-art.photo{position:relative;margin:0;display:block}.hero-art.photo img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:50% 56%}.hero-art figcaption{position:absolute;bottom:.9rem;right:.9rem;background:var(--green);color:var(--light);padding:.3rem .6rem;font-size:.7rem;letter-spacing:.05em}
 @media(max-width:700px){.hero-art.photo{aspect-ratio:1.55}}
-.tile{aspect-ratio:1;background-image:url('catalogus.jpg');background-size:200% 200%;background-repeat:no-repeat;display:block}.tile:is([data-product="keksi"],[data-art="keksi"]){background-position:left top}.tile:is([data-product="gele-cake"],[data-art="gele-cake"]){background-position:right top}.tile:is([data-product="viadu"],[data-art="viadu"]){background-position:left bottom}.tile:is([data-product="bojo"],[data-art="bojo"]){background-position:right bottom}.detail-art{max-width:245px;margin:0 auto}
+.tile{aspect-ratio:1;background-image:url('assets/catalogus.jpg');background-size:200% 200%;background-repeat:no-repeat;display:block}.tile:is([data-product="keksi"],[data-art="keksi"]){background-position:left top}.tile:is([data-product="gele-cake"],[data-art="gele-cake"]){background-position:right top}.tile:is([data-product="viadu"],[data-art="viadu"]){background-position:left bottom}.tile:is([data-product="bojo"],[data-art="bojo"]){background-position:right bottom}.detail-art{max-width:245px;margin:0 auto}
 
 /* Warm kitchen storefront */
 :root {
@@ -260,8 +260,8 @@ dialog .detail-art { display: block; width: min(250px, 100%); height: auto; bord
 .family-copy { max-width: 58ch; }
 .family-copy p { margin: 0 0 .85rem; }
 .family-copy p:last-child { margin-bottom: 0; }
-.shop-footer .demo-info { flex: 1 0 100%; }
-.demo-info ol { padding-inline-start: 1.25rem; }
+.shop-footer .order-info { flex: 1 0 100%; }
+.order-info ol { padding-inline-start: 1.25rem; }
 #cart .item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 4rem auto;
@@ -286,3 +286,40 @@ dialog .detail-art { display: block; width: min(250px, 100%); height: auto; bord
   #cart .fields { grid-template-columns: minmax(0, 1fr); }
 }
 
+
+select {
+  appearance: none;
+  padding-inline-end: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%2357493c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right .7rem center;
+  background-size: .85rem;
+  background-repeat: no-repeat;
+}
+.shop-header nav { flex-wrap: wrap; }
+.shop-footer a, #cart .item strong { overflow-wrap: anywhere; }
+#cart .item { flex-wrap: wrap; }
+#cart .item > div { flex: 1 1 11rem; min-width: 0; }
+#cart .item input { width: 5rem; }
+#checkout { margin-top: .75rem; }
+
+#checkout[hidden], #discount-check[hidden], #order-details[hidden], #rush-note[hidden] { display: none; }
+#date-feedback button { text-align: left; }
+
+.catalog-entry p, .catalog-page > p { max-width: 62ch; }
+.catalog-entry .hero-actions { margin-top: 1rem; }
+.catalog-page > p { margin-block: .65rem 1rem; }
+.catalog-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: .75rem 1rem;
+  align-items: end;
+  margin-block: 1.15rem .55rem;
+}
+.catalog-controls select { min-height: 44px; }
+.catalog-available { min-height: 44px; }
+#catalog-count { min-height: 1.4em; margin-bottom: .85rem; }
+#products .diet-note { font-size: .79rem; }
+.no-products { grid-column: 1 / -1; }
+.pickup-page { max-width: 760px; }
+.pickup-page h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-top: 1.25rem; }
+.pickup-page p { margin-block: .55rem 1rem; }

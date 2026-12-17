@@ -5,24 +5,26 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
   <meta name="robots" content="noindex,nofollow">
   <title>Stel je cake samen · Sranan Sweets</title>
-<link rel="icon" type="image/svg+xml" href="sranan-sweets.svg">
-  <link rel="stylesheet" href="style.css?v=winkel">
-  <link rel="stylesheet" href="cake.css?v=assortiment">
+<link rel="icon" type="image/svg+xml" href="assets/sranan-sweets.svg">
+  <link rel="stylesheet" href="style.css?v=assortiment">
+  <link rel="stylesheet" href="cake.css?v=bestellen">
   <script src="cake-options.js?v=assortiment" defer></script>
   <script src="bakery.js?v=assortiment" defer></script>
-  <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-  <script type="module" src="cake-builder.js?v=maker"></script>
-  <link rel="stylesheet" href="site-palette.css?v=thema"><script src="site-palette.js?v=thema" defer></script>
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
+  <script type="module" src="cake-builder.js?v=bestellen"></script>
+  <link rel="stylesheet" href="site-palette.css?v=voet"><script src="site-palette.js?v=voet" defer></script>
+<script src="cake-maker-menu.js" defer></script>
 </head>
 <body class="cake-page">
 <a class="skip" href="#main">Naar inhoud</a>
 <div class="notice">Surinaams gebak · Stel je eigen cake samen op bestelling</div>
 <header class="shop-header">
-  <a class="brand" href="index.html"><img src="sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
+  <a class="brand" href="index.html"><img src="assets/sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
   <nav aria-label="Hoofdnavigatie">
-    <a href="index.html#winkel">De winkel</a>
+    <a href="klassiekers.html">Surinaamse klassiekers</a>
+    <a href="plakken.html">Per drie plakken</a>
     <a href="cake.html" aria-current="page">Maak je eigen cake</a>
-    <a href="cake-maker.html">Cake Maker</a>
+    <a href="cake-maker.html" data-cake-maker-menu hidden>Cake Maker</a>
     <a href="index.html#verhaal">Ons verhaal</a>
   </nav>
   <button id="bag" type="button">Mandje <span id="count">0</span></button>
@@ -68,7 +70,7 @@
           <fieldset>
             <legend>1. Kies je cake</legend>
             <div class="recipe-fields">
-              <label><span class="recipe-label"><span class="choice-icon" data-icon="base" data-value="" aria-hidden="true"></span>Beslag</span><select name="base" required><option value="">Maak een keuze</option><option value="classic">Klassiek</option><option value="glutenfree">Glutenvrij · concept</option></select></label>
+              <label><span class="recipe-label"><span class="choice-icon" data-icon="base" data-value="" aria-hidden="true"></span>Beslag</span><select name="base" required><option value="">Maak een keuze</option><option value="classic">Klassiek</option><option value="glutenfree">Glutenvrij op aanvraag</option></select></label>
               <label><span class="recipe-label"><span class="choice-icon" data-icon="style" data-value="" aria-hidden="true"></span>Soort cake</span><select name="style" required>
                   <option value="">Maak een keuze</option><option value="keksi">Keksi</option><option value="yellow">Gele cake</option><option value="viadu">Viadu</option>
                   <option value="bojo">Surinaamse bojo</option><option value="pineapple">Ananascake</option><option value="allakondre">Allakondre-cake</option>
@@ -77,7 +79,7 @@
                   <option value="brown">Bruine cake</option><option value="rainbow">Regenboogcake</option>
                 </select></label>
             </div>
-            <p class="note">Glutenvrij en de overige combinaties zijn conceptopties. Voor verkoop bevestigt de bakkerij recepten en allergenen.</p>
+            <p class="note">Een allergie of dieetwens? Neem vooraf contact op over de ingrediënten en bereiding.</p>
           </fieldset>
           <fieldset>
             <legend>2. Geef hem smaak</legend>
@@ -112,18 +114,19 @@
           <fieldset class="cake-size">
             <legend>Formaat en aantal</legend>
             <div class="recipe-fields">
-              <label><span class="recipe-label"><span class="choice-icon" data-icon="size" data-value="medium" aria-hidden="true"></span>Formaat</span><select name="size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Groot</option><option value="extraLarge">Extra groot</option></select></label>
-              <label>Aantal<input name="quantity" type="number" min="1" max="20" value="1" required></label>
+              <label><span class="recipe-label"><span class="choice-icon" data-icon="size" data-value="medium" aria-hidden="true"></span>Formaat</span><select name="size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Groot</option><option value="extraLarge">Extra groot</option><option value="slices">Per 3 plakken</option></select></label>
+              <label><span id="cake-quantity-label">Aantal cakes</span><input name="quantity" type="number" min="1" max="20" step="1" value="1" aria-describedby="cake-quantity-note" required></label>
             </div>
+          <p id="cake-quantity-note" aria-live="polite">Maximaal 20 per samenstelling.</p>
           </fieldset>
           <div class="cake-order">
-            <div><p class="eyebrow">Voorbeeldprijs</p><output id="cake-price">€ 24,00</output></div>
+            <div><p class="eyebrow">Totaal voor deze keuze</p><output id="cake-price">€ 24,00</output></div>
             <button class="button">In mijn mandje <span aria-hidden="true">↗</span></button>
           </div>
           <p id="cake-message" role="status"></p>
         </form>
       </section>
-      <footer><span>Sranan Sweets</span><a href="index.html#winkel">Naar de winkel</a><a href="index.html#bestellen">Zo werkt de demo</a><a href="dashboard.html">Bakkerijdashboard ↗</a></footer>
+      <footer><span>Sranan Sweets</span><a href="klassiekers.html">Naar de winkel</a><a href="afhalen.html">Afhaalinformatie</a><a href="plakken.html">Per drie plakken</a></footer>
     </div>
   </div>
 </main>

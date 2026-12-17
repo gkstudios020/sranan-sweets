@@ -4,28 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Cake Maker · Sranan Sweets</title>
+  <meta name="robots" content="noindex,follow">
   <meta name="description" content="Kneed een fantasiecake in 3D, versier hem en deel je ontwerp. Een spel van Sranan Sweets.">
   <meta property="og:title" content="Cake Maker · Sranan Sweets">
   <meta property="og:description" content="Kneed een fantasiecake in 3D, versier hem en deel je ontwerp. Een spel van Sranan Sweets.">
   <meta property="og:image" content="https://gkstudios020.github.io/sranan-sweets/warme-keuken.webp">
-  <link rel="icon" type="image/svg+xml" href="sranan-sweets.svg">
+  <link rel="icon" type="image/svg+xml" href="assets/sranan-sweets.svg">
   <link rel="stylesheet" href="style.css?v=winkel">
-  <link rel="stylesheet" href="site-palette.css?v=thema">
+  <link rel="stylesheet" href="site-palette.css?v=voet">
   <link rel="stylesheet" href="cake-play.css">
   <script src="cake-options.js?v=assortiment" defer></script>
   <script src="bakery.js?v=assortiment" defer></script>
-  <script src="site-palette.js?v=thema" defer></script>
+  <script src="site-palette.js?v=voet" defer></script>
+<script src="cake-maker-menu.js" defer></script>
   <script type="module" src="cake-play.js"></script>
 </head>
 <body class="play-page">
 <a class="skip" href="#main">Naar inhoud</a>
 <div class="notice">Surinaams gebak · Stel je eigen cake samen op bestelling</div>
 <header class="shop-header">
-  <a class="brand" href="index.html"><img src="sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
+  <a class="brand" href="index.html"><img src="assets/sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
   <nav aria-label="Hoofdnavigatie">
-    <a href="index.html#winkel">De winkel</a>
+    <a href="klassiekers.html">Surinaamse klassiekers</a>
+    <a href="plakken.html">Per drie plakken</a>
     <a href="cake.html">Maak je eigen cake</a>
-    <a href="cake-maker.html" aria-current="page">Cake Maker</a>
+    <a href="cake-maker.html" aria-current="page" data-cake-maker-menu hidden>Cake Maker</a>
     <a href="index.html#verhaal">Ons verhaal</a>
   </nav>
   <button id="bag" type="button">Mandje <span id="count">0</span></button>

@@ -137,3 +137,14 @@ body:not(.admin) .button:not(:disabled):active { transform: scale(.96, .91); }
   body:not(.admin) .button::before { display: none; }
   body:not(.admin) .button:not(:disabled):active { transform: none; }
 }
+
+footer:has(.palette-control) { flex-wrap: wrap; }
+footer .palette-control {
+  margin-inline-start: auto;
+  padding: .35rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  min-height: 40px;
+  color: inherit;
+  white-space: nowrap;
+}

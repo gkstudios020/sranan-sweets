@@ -270,7 +270,7 @@ byId('download-card').onclick = () => {
 };
 
 try {
-  const THREE = await import('./three.module.min.js');
+  const THREE = await import('./vendor/three/three.module.min.js');
   viewer = createKitchenViewer(THREE, byId('play-canvas'), {
     reducedMotion,
     sculpt: {

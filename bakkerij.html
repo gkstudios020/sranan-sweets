@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kom binnen bij Sranan Sweets</title>
+  <link rel="icon" type="image/svg+xml" href="assets/sranan-sweets.svg">
+  <link rel="stylesheet" href="bakkerij.css">
+</head>
+<body>
+  <header class="visit-header">
+    <a class="visit-brand" href="index.html"><img src="assets/sranan-sweets.svg" width="36" height="36" alt=""> Sranan <i>Sweets</i></a>
+    <a class="visit-order" href="klassiekers.html">Direct bestellen <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="visit">
+    <div class="visit-intro">
+      <h1>Welkom in de <em>bakkerij.</em></h1>
+      <p>Stap vanaf de straat onze keuken binnen.</p>
+    </div>
+    <section class="visit-stage" aria-label="Virtueel bezoek aan de bakkerij" data-phase="loading">
+      <img class="visit-still" src="assets/warme-keuken.webp" alt="">
+      <canvas class="visit-canvas" hidden aria-hidden="true"></canvas>
+      <div class="visit-overlay">
+        <p class="visit-location" id="location">Voor de bakkerij</p>
+        <div class="visit-entry">
+          <button type="button" class="visit-primary" id="enter" disabled>Kom binnen <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+    <p id="status" role="status">De bakkerij wordt geladen…</p>
+    <div class="visit-counter" id="counter" hidden>
+      <div class="visit-counter-top">
+        <div class="visit-tabs" role="group" aria-label="Kies een cake">
+          <button type="button" data-cake="bojo" aria-pressed="true">Bojo</button>
+          <button type="button" data-cake="marble" aria-pressed="false">Marmercake</button>
+        </div>
+        <button type="button" class="visit-return" id="leave">Terug naar buiten</button>
+      </div>
+      <div class="visit-counter-bottom">
+        <div>
+          <h2 id="cake-name">Bojo</h2>
+          <p id="cake-description">Cassave en kokos, met een goudbruin gebakken korst.</p>
+          <a id="product-link" href="product-bojo.html">Bekijk Bojo <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="visit-rotate" role="group" aria-label="Draai de cake">
+          <button type="button" id="rotate-left" aria-label="Draai naar links">↶</button>
+          <button type="button" id="rotate-right" aria-label="Draai naar rechts">↷</button>
+        </div>
+      </div>
+    </div>
+    <noscript><p>Bekijk <a href="product-bojo.html">Bojo</a> en <a href="product-marmercake.html">Marmercake</a> in de winkel.</p></noscript>
+  </main>
+  <script type="importmap">{"imports":{"three":"./vendor/three-r187/three.webgpu.js"}}</script>
+  <script type="module" src="bakkerij.js"></script>
+</body>
+</html>

@@ -53,15 +53,15 @@
     if (preferences.automatic) timer = setTimeout(() => apply(), Math.max(0, visit.until - Date.now()));
   }
 
-  const navigation = document.querySelector('header nav');
-  if (!navigation) return;
+  const footer = document.querySelector('footer');
+  if (!footer) return;
   const trigger = document.createElement('button');
   trigger.type = 'button';
   trigger.className = 'palette-control';
   trigger.textContent = 'Kleurthema';
   trigger.setAttribute('aria-haspopup', 'dialog');
   trigger.setAttribute('aria-controls', 'palette-dialog');
-  navigation.appendChild(trigger);
+  footer.appendChild(trigger);
   const dialog = document.createElement('dialog');
   dialog.id = 'palette-dialog';
   dialog.setAttribute('aria-labelledby', 'palette-title');

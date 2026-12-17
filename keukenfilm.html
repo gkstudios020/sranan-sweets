@@ -5,23 +5,25 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Van beslag tot cake · Sranan Sweets</title>
-<link rel="icon" type="image/svg+xml" href="sranan-sweets.svg">
-  <link rel="stylesheet" href="style.css?v=winkel">
+<link rel="icon" type="image/svg+xml" href="assets/sranan-sweets.svg">
+  <link rel="stylesheet" href="style.css?v=assortiment">
   <link rel="stylesheet" href="keukenfilm.css">
   <script src="cake-options.js?v=assortiment" defer></script>
   <script src="bakery.js?v=assortiment" defer></script>
   <script type="module" src="keukenfilm.js?v=maker"></script>
-  <link rel="stylesheet" href="site-palette.css?v=thema"><script src="site-palette.js?v=thema" defer></script>
+  <link rel="stylesheet" href="site-palette.css?v=voet"><script src="site-palette.js?v=voet" defer></script>
+<script src="cake-maker-menu.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Naar inhoud</a>
   <div class="notice">Surinaams gebak · Stel je eigen cake samen op bestelling</div>
 <header class="shop-header">
-  <a class="brand" href="index.html"><img src="sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
+  <a class="brand" href="index.html"><img src="assets/sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
   <nav aria-label="Hoofdnavigatie">
-    <a href="index.html#winkel">De winkel</a>
+    <a href="klassiekers.html">Surinaamse klassiekers</a>
+    <a href="plakken.html">Per drie plakken</a>
     <a href="cake.html">Maak je eigen cake</a>
-    <a href="cake-maker.html">Cake Maker</a>
+    <a href="cake-maker.html" data-cake-maker-menu hidden>Cake Maker</a>
     <a href="index.html#verhaal">Ons verhaal</a>
   </nav>
   <button id="bag" type="button">Mandje <span id="count">0</span></button>
@@ -49,11 +51,11 @@
           <button type="button" id="film-play" class="button" hidden>Speel de film</button>
           <progress id="film-progress" aria-label="Voortgang keukenfilm" max="12" value="0" hidden></progress>
         </div>
-        <p id="film-note" class="note">Dit is een impressie bij je testbestelling.</p>
+        <p id="film-note" class="note">Kijk mee hoe de cake wordt gemaakt.</p>
       </section>
     </div>
   </main>
-<footer><span>Sranan Sweets</span><a href="index.html#bestellen">Zo werkt de demo</a></footer>
+<footer><span>Sranan Sweets</span><a href="index.html#bestellen">Zo bestel je</a></footer>
 <dialog id="cart" aria-label="Winkelmandje"></dialog>
 </body>
 </html>

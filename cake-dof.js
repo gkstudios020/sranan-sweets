@@ -1,7 +1,7 @@
-import { EffectComposer } from './EffectComposer.js';
-import { RenderPass } from './RenderPass.js';
-import { BokehPass } from './BokehPass.js';
-import { OutputPass } from './OutputPass.js';
+import { EffectComposer } from './vendor/three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from './vendor/three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from './vendor/three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from './vendor/three/addons/postprocessing/OutputPass.js';
 
 export function createDepthEffect(renderer, scene, camera) {
   if (!renderer.extensions.has('EXT_color_buffer_float')) {

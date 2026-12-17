@@ -59,7 +59,7 @@ export function createKitchenViewer(THREE, mount, settings) {
 
   const master = new THREE.Group();
   const cake = createCakeModel(THREE, master, { sculpt: Boolean(play) });
-  const cakes = cake.createBatch(platform, limit);
+  const cakes = cake.createBatch(platform, limit * (play ? 1 : 3));
   const transforms = layout.items.map(() => new THREE.Matrix4());
   const transform = new THREE.Object3D();
   const steamAnchor = new THREE.Group();
@@ -74,6 +74,9 @@ export function createKitchenViewer(THREE, mount, settings) {
   let spanX = 0;
   let spanZ = 0;
   let overview = 0;
+  let sliced = false;
+  let sliceBlend = 0;
+  const portions = [];
   let frameSize = { scale: 1, distance: 7.7 };
   const revolution = Math.PI * 2;
   const filmDuration = 12000;
@@ -145,6 +148,8 @@ export function createKitchenViewer(THREE, mount, settings) {
     const approach = (value, goal) => Math.abs(goal - value) < .002 ? goal : THREE.MathUtils.lerp(value, goal, easing);
     const goalScale = frameSize.scale * arrangement.crowdScale;
     const goalOverview = arrangement.count > 1 ? Math.min(.38, arrangement.count * .047) : 0;
+    const sliceGoal = sliced ? 1 : 0;
+    sliceBlend = approach(sliceBlend, sliceGoal);
     cakeScale = approach(cakeScale, goalScale);
     centerX = approach(centerX, arrangement.centerX);
     centerZ = approach(centerZ, arrangement.centerZ);
@@ -167,7 +172,7 @@ export function createKitchenViewer(THREE, mount, settings) {
     camera.updateProjectionMatrix();
     kitchen.userData.reshape(tableWidth, tableDepth, radius);
 
-    const resizing = cakeScale !== goalScale || radius !== distance || centerX !== arrangement.centerX
+    const resizing = sliceBlend !== sliceGoal || cakeScale !== goalScale || radius !== distance || centerX !== arrangement.centerX
       || centerZ !== arrangement.centerZ || spanX !== arrangement.spanX || spanZ !== arrangement.spanZ || overview !== goalOverview;
     if (sceneDirty || morphing || arrangement.moving || resizing) {
       sceneDirty = resizing || morphing || arrangement.moving;
@@ -196,9 +201,30 @@ export function createKitchenViewer(THREE, mount, settings) {
       }
       plate.instanceMatrix.needsUpdate = true;
       shadow.instanceMatrix.needsUpdate = true;
-      cakes.update(transforms.slice(0, arrangement.count));
+      if (sliceBlend > 0) {
+        for (let index = 0; index < arrangement.count * 3; index++) {
+          const slot = Math.floor(index / 3);
+          const cut = index % 3 - 1;
+          transform.position.setFromMatrixPosition(transforms[slot]);
+          const scale = layout.items[slot].state === 'off' ? .00001 : cakeScale;
+          const spread = Math.min(1, sliceBlend * 1.65);
+          transform.position.x += cut * scale * .72 * spread;
+          transform.position.z += cut * scale * .15 * spread;
+          transform.rotation.set(0, -.52 * sliceBlend, 0);
+          const reveal = cut === 0 ? 1 : Math.max(.00001, THREE.MathUtils.smoothstep(sliceBlend, .62, 1));
+          transform.scale.set(
+            THREE.MathUtils.lerp(1, .12, sliceBlend) * scale * reveal,
+            THREE.MathUtils.lerp(1, .69, sliceBlend) * scale * reveal,
+            THREE.MathUtils.lerp(1, .63, sliceBlend) * scale * reveal
+          );
+          transform.updateMatrix();
+          portions[index] ??= new THREE.Matrix4();
+          portions[index].copy(transform.matrix);
+        }
+      }
+      cakes.update(sliceBlend > 0 ? portions.slice(0, arrangement.count * 3) : transforms.slice(0, arrangement.count));
     }
-    const cakeHeight = cake.height() * cakeScale;
+    const cakeHeight = cake.height() * cakeScale * THREE.MathUtils.lerp(1, .69, sliceBlend);
     steam.update(now / 1000, cakeHeight ? steamLevel : 0, cakeHeight, still);
     const lightMoving = atmosphere.update(delta, now / 1000, still);
     setCamera();
@@ -325,6 +351,7 @@ export function createKitchenViewer(THREE, mount, settings) {
 
   return {
     setRecipe(values) {
+      sliced = !play && values.size === 'slices';
       cake.setRecipe(values);
       frameSize = customSize(values.size);
       sceneDirty = true;

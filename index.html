@@ -1,16 +1,18 @@
 <!doctype html>
 <html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Ontdek twaalf cakes bij Sranan Sweets, van bojo en viadu tot pandanspekkoek en marmercake. Stel ieder type cake samen in de 3D-cakebouwer."><link rel="canonical" href="https://gkstudios020.github.io/sranan-sweets/">
 <title>Sranan Sweets — Surinaamse familiebakkerij</title>
-<link rel="icon" type="image/svg+xml" href="sranan-sweets.svg"><link rel="stylesheet" href="style.css?v=winkel"><script src="cake-options.js?v=assortiment" defer></script><script src="bakery.js?v=assortiment" defer></script><script src="home-motion.js?v=winkel" defer></script>
-<link rel="stylesheet" href="site-palette.css?v=thema"><script src="site-palette.js?v=thema" defer></script>
+<link rel="icon" type="image/svg+xml" href="assets/sranan-sweets.svg"><link rel="stylesheet" href="style.css?v=assortiment"><script src="cake-options.js?v=assortiment" defer></script><script src="bakery.js?v=assortiment" defer></script><script src="home-motion.js?v=winkel" defer></script>
+<link rel="stylesheet" href="site-palette.css?v=voet"><script src="site-palette.js?v=voet" defer></script>
+<script src="cake-maker-menu.js" defer></script>
 <a class="skip" href="#main">Naar inhoud</a>
-<div class="notice">Surinaams gebak · Stel je eigen cake samen op bestelling</div>
+<div class="notice"><a href="afhalen.html">Alleen afhalen op afspraak · Bekijk hoe het werkt</a></div>
 <header class="shop-header">
-  <a class="brand" href="index.html"><img src="sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
+  <a class="brand" href="index.html"><img src="assets/sranan-sweets.svg" width="32" height="32" alt=""><span>Sranan <i>Sweets</i></span></a>
   <nav aria-label="Hoofdnavigatie">
-    <a href="index.html#winkel">De winkel</a>
+    <a href="klassiekers.html">Surinaamse klassiekers</a>
+    <a href="plakken.html">Per drie plakken</a>
     <a href="cake.html">Maak je eigen cake</a>
-    <a href="cake-maker.html">Cake Maker</a>
+    <a href="cake-maker.html" data-cake-maker-menu hidden>Cake Maker</a>
     <a href="index.html#verhaal">Ons verhaal</a>
   </nav>
   <button id="bag" type="button">Mandje <span id="count">0</span></button>
@@ -22,20 +24,24 @@
     <h1 id="welcome">De smaak<br> van <em>thuis.</em></h1>
     <p>Surinaams gebak voor bij de koffie, aan tafel en op de dagen die je samen viert.</p>
     <div class="hero-actions">
-      <a class="button" href="#winkel">Direct bestellen <span aria-hidden="true">↗</span></a>
+      <a class="button" href="klassiekers.html">Direct bestellen <span aria-hidden="true">↗</span></a>
       <a class="button button-outline" href="cake.html">Maak je eigen cake <span aria-hidden="true">↗</span></a>
+      <a class="button button-outline" href="bakkerij.html">Kom binnen <span aria-hidden="true">↗</span></a>
     </div>
   </div>
   <figure class="hero-art photo">
-    <img src="warme-keuken.webp" alt="Handen zetten een plak cake op een crèmekleurig bord in een keuken met warm daglicht" fetchpriority="high" width="850" height="1063">
-    <figcaption>Conceptbeeld</figcaption>
+    <img src="assets/warme-keuken.webp" alt="Handen zetten een plak cake op een crèmekleurig bord in een keuken met warm daglicht" fetchpriority="high" width="850" height="1063">
+
   </figure>
 </section>
 <div class="forest-art" data-parallax aria-hidden="true">
-  <img src="regenwoud.webp" width="1440" height="660" alt="" loading="lazy" decoding="async">
+  <img src="assets/regenwoud.webp" width="1440" height="660" alt="" loading="lazy" decoding="async">
 </div>
-<section class="wrap" id="winkel"><div class="heading"><div><p class="eyebrow">Uit de bakkerij</p><h2>Surinaamse <em>klassiekers.</em></h2></div><label>Toon <select id="filter"><option value="all">Alle producten</option><option value="available">Beschikbaar</option><option value="price">Prijs laag–hoog</option></select></label></div><p class="note">Conceptbeelden, voorbeeldprijzen en testformaten.</p><div id="products" class="grid"></div><noscript><ul><li><a href="product-keksi.html">Keksi</a></li><li><a href="product-gele-cake.html">Gele cake</a></li><li><a href="product-viadu.html">Viadu</a></li><li><a href="product-bojo.html">Bojo</a></li><li><a href="product-ananascake.html">Ananascake</a></li><li><a href="product-allakondre.html">Allakondre-cake</a></li><li><a href="product-pandanspekkoek.html">Pandanspekkoek</a></li><li><a href="product-pruimencake.html">Pruimencake</a></li><li><a href="product-kokoscake.html">Kokoscake</a></li><li><a href="product-gembercake.html">Gembercake</a></li><li><a href="product-karamelcake.html">Karamelcake</a></li><li><a href="product-marmercake.html">Marmercake</a></li></ul></noscript>
-  <div class="cake-callout"><a href="cake.html" class="button">Stel je eigen cake samen ↗</a><p>Kies je cake, smaak en afwerking in de cakebouwer.</p><a href="cake-maker.html">Speel Cake Maker ↗</a></div>
+<section class="wrap catalog-entry" id="winkel" aria-labelledby="catalog-entry-title">
+  <h2 id="catalog-entry-title">Surinaamse <em>klassiekers.</em></h2>
+  <p>Van Bojo tot Pandanspekkoek. Kies een hele cake of een doosje met drie plakken.</p>
+  <div class="hero-actions"><a class="button" href="klassiekers.html">Bekijk het assortiment ↗</a>
+  <a class="button button-outline" href="plakken.html">Per drie plakken ↗</a></div>
 </section>
 <section class="wrap family-story" id="verhaal" aria-labelledby="story-title">
   <div>
@@ -56,13 +62,17 @@
   </div>
   <figure class="gift-stage" id="gift-stage">
     <div class="gift-scene">
-      <img id="gift-interior" src="doosje.webp" width="850" height="1063" loading="lazy" alt="Een open abrikooskleurig doosje met vier stukken Surinaams gebak en een roze kaartje">
+      <img id="gift-interior" src="assets/doosje.webp" width="850" height="1063" loading="lazy" alt="Een open abrikooskleurig doosje met vier stukken Surinaams gebak en een roze kaartje">
       <div class="gift-lid" aria-hidden="true"><span><small>SURINAAMS GEBAK</small>Sranan <i>Sweets</i></span></div>
     </div>
-    <figcaption>Verpakkingsconcept</figcaption>
+    <figcaption>Cadeaudoosje</figcaption>
   </figure>
 </section>
-<section class="story" id="contact"><div><p class="eyebrow">Voor een bijzondere gelegenheid</p><h2>Op <em>aanvraag.</em></h2></div><form id="inquiry"><label>Naam<input name="name" required maxlength="80"></label><label>E-mailadres<input type="email" name="email" required maxlength="120"></label><label>Je aanvraag<textarea name="message" rows="3" required maxlength="500"></textarea></label><button class="button">Bewaar testaanvraag</button><p role="status"></p></form></section>
+<section class="story" id="contact">
+  <div><p class="eyebrow">Voor een bijzondere gelegenheid</p><h2>Op <em>aanvraag.</em></h2></div>
+  <div><p>Wil je overleggen over een dieetwens, een grote bestelling of een spoeddatum? Vraag de bakkerij naar de mogelijkheden. Bij geaccepteerde spoedbestellingen geldt 15% toeslag.</p>
+  <p id="bakery-contact">De contactoptie verschijnt zodra de bakkerij bereikbaar is via de webshop.</p></div>
+</section>
 <section class="newsletter" id="nieuwsbrief">
   <div><p class="eyebrow">Nieuwsbrief</p><h2>Vers uit de <em>oven.</em></h2></div>
   <div><p>We mailen alleen als er iets te melden is, zoals nieuw gebak of een bijzonder afhaalmoment.</p>
@@ -73,15 +83,15 @@
 <footer class="shop-footer">
   <span>Sranan Sweets</span>
   <a href="#contact">Aanvraag op maat</a>
-  <a href="dashboard.html">Bakkerijdashboard ↗</a>
-  <details id="bestellen" class="demo-info">
-    <summary>Zo werkt de demo</summary>
+  <a href="afhalen.html">Afhaalinformatie</a>
+  <details id="bestellen" class="order-info">
+    <summary>Zo bestel je</summary>
     <ol>
       <li>Kies een product of stel je eigen cake samen.</li>
-      <li>Kies in je mandje een afhaalmoment en gebruik fictieve gegevens.</li>
-      <li>Plaats een testorder. De betaling is gesimuleerd en de testorder verschijnt in het lokale dashboard.</li>
+      <li>Kies een beschikbare afhaaldatum en een tijdvak. We verzenden momenteel niet.</li>
+      <li>Je ontvangt de bevestiging met het afhaaladres per e-mail. Als een aanbetaling nodig is, zie je het bedrag vóór je verdergaat.</li>
     </ol>
     <p><a href="keukenfilm.html">Kijk mee in de keuken ↗</a></p>
   </details>
 </footer>
-<dialog id="product" aria-label="Productdetails"></dialog><dialog id="cart" aria-label="Winkelmandje"></dialog><div id="feedback" role="status"></div>
+<dialog id="cart" aria-label="Winkelmandje"></dialog><div id="feedback" role="status"></div>

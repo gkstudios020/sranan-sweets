@@ -1,4 +1,4 @@
-import { createKitchenViewer } from './cake-viewer.js?v=maker';
+import { createKitchenViewer } from './cake-viewer.js?v=plakken';
 
 const form = document.querySelector('#cake-builder');
 const stage = document.querySelector('#cake-stage');
@@ -28,6 +28,7 @@ if (Object.hasOwn(cakeOptions.style, presetStyle)) {
   form.elements.style.value = presetStyle;
   form.elements.base.value = 'classic';
 }
+if (new URLSearchParams(location.search).get('formaat') === 'plakken') form.elements.size.value = 'slices';
 
 function arrangePreview() {
   const compact = compactViewport.matches;
@@ -55,7 +56,6 @@ function selections() {
     icon.dataset.value = values[icon.dataset.icon];
   });
   const size = customSize(values.size);
-  document.querySelector('#visual-size').firstChild.textContent = size.name + ' · ';
   stage.style.setProperty('--cake-scale', size.scale);
   stage.dataset.style = values.style;
   stage.dataset.icing = values.icing;
@@ -77,8 +77,21 @@ function setPreview(visible) {
 }
 
 function updateQuantity() {
-  const count = Math.min(20, Math.max(1, Number(form.elements.quantity.value) || 1));
-  document.querySelector('#visual-count').textContent = count + (count === 1 ? ' cake' : ' cakes');
+  const field = form.elements.quantity;
+  const raw = field.value;
+  const count = orderQuantity(raw);
+  if (raw !== '' && Number(raw) !== count) field.value = count;
+  const sliced = form.elements.size.value === 'slices';
+  document.querySelector('#cake-quantity-label').textContent = sliced ? 'Aantal doosjes' : 'Aantal cakes';
+  document.querySelector('#cake-quantity-note').textContent =
+    (raw !== '' && Number(raw) > maxQuantity ? 'Aantal aangepast naar 20. ' : '')
+    + (sliced ? count * slicesPerPack + ' plakken · maximaal 20 doosjes.' : 'Maximaal 20 per samenstelling.');
+  document.querySelector('#visual-size').firstChild.textContent = sliced
+    ? count + (count === 1 ? ' doosje · ' : ' doosjes · ')
+    : customSize(form.elements.size.value).name + ' · ';
+  document.querySelector('#visual-count').textContent = sliced
+    ? count * slicesPerPack + ' plakken'
+    : count + (count === 1 ? ' cake' : ' cakes');
   viewer?.setQuantity(count);
 }
 form.addEventListener('change', selections);
@@ -121,7 +134,7 @@ selections();
 
 async function loadPreview() {
   try {
-    const THREE = await import('./three.module.min.js');
+    const THREE = await import('./vendor/three/three.module.min.js');
     viewer = createKitchenViewer(THREE, mount, {
       reducedMotion,
       onFilm(active, message) {
@@ -142,7 +155,7 @@ async function loadPreview() {
     mount.tabIndex = 0;
     stage.classList.add('ready');
   } catch {
-    caption.textContent = 'Vereenvoudigd voorbeeld. Alle opties werken ook zonder WebGL.';
+    caption.textContent = 'Je kunt je cake ook samenstellen met de keuzelijsten.';
   }
 }
 loadPreview();

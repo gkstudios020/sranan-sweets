@@ -1,28 +1,9 @@
 <!doctype html>
-<html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Bakkerijdashboard — Sranan Sweets</title>
-<link rel="icon" type="image/svg+xml" href="sranan-sweets.svg"><link rel="stylesheet" href="style.css?v=winkel"><script src="cake-options.js?v=assortiment" defer></script><script src="bakery.js?v=assortiment" defer></script>
-<link rel="stylesheet" href="site-palette.css?v=thema"><script src="site-palette.js?v=thema" defer></script>
-<body class="admin"><div class="notice">✦ &nbsp; Dashboardprototype · gegevens blijven in deze browser</div>
-<header><a class="brand" href="index.html"><span>Sranan <i>Sweets</i></span></a><nav aria-label="Dashboard"><a href="#baking">Baklijst</a><a href="#kortingen">Kortingscodes</a></nav><a href="index.html">← Naar de winkel</a></header>
-<main class="wrap"><p class="eyebrow">Bakkerijdashboard</p><h1>De <em>baklijst.</em></h1>
-<div class="admin-grid" id="baking"><section class="panel"><h3>Wat moet ik bakken?</h3><label>Afhaaldatum<input id="bake-day" type="date"></label><div id="totals"></div><button id="print" class="button">Baklijst printen</button></section>
-<section class="panel"><h3>Bestellingen op deze dag</h3><div id="orders"></div></section></div>
-<section class="panel discounts" id="kortingen" aria-labelledby="discount-heading">
-  <h2 id="discount-heading">Kortingscodes</h2>
-  <p>Maak per klant één testcode aan. Iedereen met de code kan die één keer gebruiken. Gebruik hier fictieve namen.</p>
-  <form id="discount-admin">
-    <div class="discount-fields">
-      <label>Voor wie? <span class="note">Optioneel, alleen voor je eigen overzicht</span><input name="recipient" maxlength="80" placeholder="Bijv. vaste klant"></label>
-      <label>Kortingscode <span class="note">Laat leeg om een code te maken</span><input name="code" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Bijv. BEDANKT-8F2A"></label>
-      <label>Korting<select name="percent"><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option></select></label>
-      <label>Geldig t/m<input name="lastDay" type="date" required></label>
-    </div>
-    <button class="button">Code aanmaken</button>
-  </form>
-  <p id="discount-admin-status" role="status"></p>
-  <ul id="discount-list" class="discount-list" aria-label="Aangemaakte kortingscodes"></ul>
-</section>
-<div class="admin-grid"><section class="panel"><h3>Planning</h3><form id="settings"><label>Maximaal aantal stuks per dag<input name="limit" type="number" min="1" max="200" required></label><label>Voorbereiding in dagen<input name="lead" type="number" min="1" max="14" required></label><label>Gesloten datums, gescheiden door komma’s<input name="closed" placeholder="jjjj-mm-dd, jjjj-mm-dd" maxlength="400"></label><label class="check"><input type="checkbox" name="paused"> Bestellingen pauzeren</label><button class="button">Planning bewaren</button><p role="status"></p></form></section>
-<section class="panel"><h3>Producten</h3><div id="catalog"></div></section><section class="panel"><h3>Aanvragen</h3><div id="requests"></div></section><section class="panel"><h3>Klanten en nieuwsbrief</h3><div id="customers"></div></section></div>
-</main></body></html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Sranan Sweets</title><link rel="icon" href="assets/sranan-sweets.svg"><link rel="stylesheet" href="style.css?v=assortiment">
+</head>
+<body><main class="wrap"><h1>Sranan Sweets</h1><a class="button" href="index.html">Naar de winkel</a></main></body>
+</html>
